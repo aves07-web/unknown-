@@ -41,7 +41,7 @@ export function MatchConfirmationModal({
               size="xl"
             />
           </div>
-          <div className="w-9 h-9 rounded-full bg-[#F5A623] dark:bg-[#FFB84D] text-[#2D1619] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-full bg-[#F5A623] dark:bg-[#FFB84D] text-[#09090B] flex items-center justify-center shrink-0">
             <Heart className="w-4 h-4 stroke-[2]" aria-hidden="true" />
           </div>
           <div className="rounded-full p-0.5 ring-2 ring-[#F5A623] dark:ring-[#FFB84D]">
@@ -56,7 +56,7 @@ export function MatchConfirmationModal({
 
         <div className="flex flex-col items-center gap-2 max-w-[300px]">
           <Badge tone="signal">{t('discover.matchModalTitle')}</Badge>
-          <p className="text-sm leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+          <p className="text-sm leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
             {t('discover.matchModalBody').replace(
               '{name}',
               matchedProfile.displayName

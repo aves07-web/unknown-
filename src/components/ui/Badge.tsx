@@ -16,11 +16,11 @@ export interface BadgeProps {
 
 const toneClasses: Record<BadgeTone, string> = {
   neutral:
-    'bg-[#FFF8F5] dark:bg-[#191012] text-[#75565B] dark:text-[#B89AA0] border-[#EEDCD6] dark:border-[#3B252A]',
+    'bg-[#FFFFFF] dark:bg-[#000000] text-[#71717A] dark:text-[#A1A1AA] border-[#E4E4E7] dark:border-[#262626]',
   accent:
-    'bg-[#FCE4E6] dark:bg-[#3D1F25] text-[#A62F3C] dark:text-[#F58B98] border-[#F2C6CA] dark:border-[#593038]',
+    'bg-[#FCE4E6] dark:bg-[#3D1F25] text-[#B91C1C] dark:text-[#F58B98] border-[#F2C6CA] dark:border-[#593038]',
   signal:
-    'bg-[#F5A623] dark:bg-[#FFB84D] text-[#2D1619] border-[#DF9112] dark:border-[#ECA234]',
+    'bg-[#F5A623] dark:bg-[#FFB84D] text-[#09090B] border-[#DF9112] dark:border-[#ECA234]',
   success:
     'bg-[#E6F4EC] dark:bg-[#1B3326] text-[#246B45] dark:text-[#6DD39C] border-[#C5E4D3] dark:border-[#2A4F3B]',
   warning:

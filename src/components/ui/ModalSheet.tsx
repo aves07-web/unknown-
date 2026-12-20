@@ -82,18 +82,18 @@ export function ModalSheet({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[440px] bg-[#FFFFFF] dark:bg-[#24171A] border-t md:border border-[#EEDCD6] dark:border-[#3B252A] rounded-t-[16px] md:rounded-[12px] max-h-[88dvh] flex flex-col keyboard-safe-bottom safe-x overflow-hidden"
+        className="w-full max-w-[440px] bg-[#FFFFFF] dark:bg-[#111111] border-t md:border border-[#E4E4E7] dark:border-[#262626] rounded-t-[16px] md:rounded-[12px] max-h-[88dvh] flex flex-col keyboard-safe-bottom safe-x overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-4 h-[52px] border-b border-[#EEDCD6] dark:border-[#3B252A] shrink-0">
-          <h2 className="text-base font-semibold text-[#2D1619] dark:text-[#F7ECEE] truncate">
+        <div className="flex items-center justify-between px-4 h-[52px] border-b border-[#E4E4E7] dark:border-[#262626] shrink-0">
+          <h2 className="text-base font-semibold text-[#09090B] dark:text-[#FAFAFA] truncate">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={closeLabel}
-            className="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center rounded-full text-[#75565B] dark:text-[#B89AA0] hover:text-[#2D1619] dark:hover:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]"
+            className="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center rounded-full text-[#71717A] dark:text-[#A1A1AA] hover:text-[#09090B] dark:hover:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]"
           >
             <X className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
           </button>

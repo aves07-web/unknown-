@@ -120,7 +120,8 @@ function matchesInterest(
 ): boolean {
   if (preference === 'EVERYONE') return true;
   if (preference === 'WOMEN') return candidateGender === 'WOMAN';
-  return candidateGender === 'MAN';
+  if (preference === 'MEN') return candidateGender === 'MAN';
+  return false;
 }
 
 function sanitizeForDiscovery(

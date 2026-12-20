@@ -1,6 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Heart, Lock, X } from 'lucide-react';
-import { DiscoveryCardDTO, sanitizeImageSrc } from '../../domain';
+import {
+  DiscoveryCardDTO,
+  formatInterestLabel,
+  formatLocationLabel,
+  sanitizeImageSrc,
+} from '../../domain';
 import { Avatar, Card, InterestChip } from '../../components/ui';
 import { useI18n } from '../../i18n';
 
@@ -83,7 +88,7 @@ function DiscoveryCardFace({
         <div
           aria-hidden="true"
           style={{ opacity: likeStampOpacity }}
-          className="pointer-events-none absolute top-4 left-4 z-20 px-3.5 py-1.5 rounded-full border-2 border-[#DC2636] dark:border-[#E53945] bg-[#FFFFFF]/95 dark:bg-[#191012]/95 text-[#DC2636] dark:text-[#E53945] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm -rotate-6 motion-reduce:rotate-0"
+          className="pointer-events-none absolute top-4 left-4 z-20 px-3.5 py-1.5 rounded-full border-2 border-[#DC2636] dark:border-[#E53945] bg-[#FFFFFF]/95 dark:bg-[#000000]/95 text-[#DC2636] dark:text-[#E53945] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm -rotate-6 motion-reduce:rotate-0"
         >
           <Heart className="w-3.5 h-3.5 stroke-[2.25]" aria-hidden="true" />
           <span>{t('discover.likeStamp')}</span>
@@ -94,7 +99,7 @@ function DiscoveryCardFace({
         <div
           aria-hidden="true"
           style={{ opacity: passStampOpacity }}
-          className="pointer-events-none absolute top-4 right-4 z-20 px-3.5 py-1.5 rounded-full border-2 border-[#09090B] dark:border-[#FFFFFF] bg-[#FFFFFF]/95 dark:bg-[#191012]/95 text-[#09090B] dark:text-[#FFFFFF] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm rotate-6 motion-reduce:rotate-0"
+          className="pointer-events-none absolute top-4 right-4 z-20 px-3.5 py-1.5 rounded-full border-2 border-[#09090B] dark:border-[#FFFFFF] bg-[#FFFFFF]/95 dark:bg-[#000000]/95 text-[#09090B] dark:text-[#FFFFFF] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm rotate-6 motion-reduce:rotate-0"
         >
           <X className="w-3.5 h-3.5 stroke-[2.25]" aria-hidden="true" />
           <span>{t('discover.passStamp')}</span>
@@ -102,7 +107,7 @@ function DiscoveryCardFace({
       ) : null}
 
       {primaryPhoto ? (
-        <div className="relative aspect-[4/5] w-full bg-[#FBF0EC] dark:bg-[#2E1E22] border-b border-[#EEDCD6] dark:border-[#3B252A] overflow-hidden">
+        <div className="relative aspect-[4/5] w-full bg-[#F4F4F5] dark:bg-[#18181B] border-b border-[#E4E4E7] dark:border-[#262626] overflow-hidden">
           <img
             src={primaryPhoto}
             alt={profile.displayName}
@@ -114,15 +119,15 @@ function DiscoveryCardFace({
             ].join(' ')}
           />
           {shouldBlurPhoto ? (
-            <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-[6px] bg-[#FFF8F5] dark:bg-[#191012] border border-[#EEDCD6] dark:border-[#3B252A] text-[11px] font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+            <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-[6px] bg-[#FFFFFF] dark:bg-[#000000] border border-[#E4E4E7] dark:border-[#262626] text-[11px] font-medium text-[#09090B] dark:text-[#FAFAFA]">
               {t('discover.blurredPhotoBadge')}
             </div>
           ) : null}
         </div>
       ) : (
-        <div className="aspect-[4/3] w-full bg-[#FFF8F5] dark:bg-[#191012] border-b border-[#EEDCD6] dark:border-[#3B252A] flex flex-col items-center justify-center text-center p-6 gap-2.5">
+        <div className="aspect-[4/3] w-full bg-[#FFFFFF] dark:bg-[#000000] border-b border-[#E4E4E7] dark:border-[#262626] flex flex-col items-center justify-center text-center p-6 gap-2.5">
           {isMatchedOnlyLocked ? (
-            <div className="w-11 h-11 rounded-full border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFFFFF] dark:bg-[#24171A] flex items-center justify-center text-[#75565B] dark:text-[#B89AA0]">
+            <div className="w-11 h-11 rounded-full border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#111111] flex items-center justify-center text-[#71717A] dark:text-[#A1A1AA]">
               <Lock className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
             </div>
           ) : (
@@ -132,13 +137,13 @@ function DiscoveryCardFace({
               size="xl"
             />
           )}
-          <p className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+          <p className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
             {isMatchedOnlyLocked
               ? t('discover.photoLockedTitle')
               : t('discover.noPhotoTitle')}
           </p>
           {isMatchedOnlyLocked ? (
-            <p className="text-xs text-[#75565B] dark:text-[#B89AA0] max-w-[240px]">
+            <p className="text-xs text-[#71717A] dark:text-[#A1A1AA] max-w-[240px]">
               {t('discover.photoLockedBody')}
             </p>
           ) : null}
@@ -148,24 +153,24 @@ function DiscoveryCardFace({
       <div className="p-4 flex flex-col gap-2.5">
         <div className="flex flex-col gap-0.5">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <h2 className="text-lg font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+            <h2 className="text-lg font-semibold text-[#09090B] dark:text-[#FAFAFA]">
               {profile.displayName},{' '}
               <span className="tabular-nums">{profile.age}</span>
             </h2>
             {profile.intention ? (
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#FBF0EC] dark:bg-[#2E1E22] text-[#75565B] dark:text-[#B89AA0] border border-[#EEDCD6] dark:border-[#3B252A]">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F4F4F5] dark:bg-[#18181B] text-[#71717A] dark:text-[#A1A1AA] border border-[#E4E4E7] dark:border-[#262626]">
                 {t(`profile.intentionOptions.${profile.intention}`)}
               </span>
             ) : null}
           </div>
-          <p className="text-xs text-[#75565B] dark:text-[#B89AA0]">
-            {t(`profile.cities.${profile.city}`)} · {t('common.verified18')}
+          <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
+            {formatLocationLabel(profile, t)} · {t('common.verified18')}
             {isMockMode ? ` · ${t('discover.devFixtureNote')}` : ''}
           </p>
         </div>
 
         {profile.bio ? (
-          <p className="text-sm leading-relaxed text-[#2D1619] dark:text-[#F7ECEE]">
+          <p className="text-sm leading-relaxed text-[#09090B] dark:text-[#FAFAFA]">
             {profile.bio}
           </p>
         ) : null}
@@ -173,7 +178,7 @@ function DiscoveryCardFace({
         {profile.interests.length > 0 ? (
           <div className="flex flex-col gap-1.5 pt-0.5">
             {card.compatibilityHints.length > 0 ? (
-              <span className="text-[11px] font-medium text-[#75565B] dark:text-[#B89AA0]">
+              <span className="text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA]">
                 {t('discover.sharedInterestsPrefix')}
               </span>
             ) : null}
@@ -182,7 +187,7 @@ function DiscoveryCardFace({
                 <InterestChip
                   key={tag}
                   toneKey={idx}
-                  label={t(`profile.interestTags.${tag}`)}
+                  label={formatInterestLabel(tag, t)}
                 />
               ))}
             </div>
@@ -495,7 +500,7 @@ export function SwipeableDiscoveryCard({
         }}
         className={[
           'relative z-10 touch-pan-y select-none rounded-[12px] will-change-transform',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]',
           isDraggingHorizontal ? 'cursor-grabbing' : 'cursor-grab',
         ].join(' ')}
       >

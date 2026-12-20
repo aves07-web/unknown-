@@ -8,6 +8,7 @@ import {
   AppStoreVerifyTransactionInput,
   ApplyModerationActionInput,
   AuditEventDTO,
+  BangladeshCity,
   BillingEntitlementDTO,
   BlockEntryDTO,
   ConsentType,
@@ -15,7 +16,9 @@ import {
   DiscoveryCardDTO,
   DiscoveryLikeQuotaDTO,
   DiscoveryPreferencesDTO,
+  GenderIdentity,
   GooglePlayVerifyPurchaseInput,
+  InterestPreference,
   LikeResultDTO,
   MatchDTO,
   MatchMessageDTO,
@@ -27,6 +30,7 @@ import {
   PublicProfileDTO,
   PushDeviceRegistrationDTO,
   PushPlatform,
+  RelationshipIntention,
   SafetyReportInput,
   SafetyReportReceiptDTO,
   UploadedPhotoDTO,
@@ -48,9 +52,20 @@ export interface AgeAndConsentInput {
   dateOfBirthIso: string;
   acceptedConsents: ConsentType[];
   consentVersion: string;
+  displayName?: string;
+  gender?: GenderIdentity;
+  genderCustom?: string;
+  interestedIn?: InterestPreference;
+  location?: string;
+  city?: BangladeshCity;
+  intention?: RelationshipIntention;
+  interests?: string[];
   profilePhotoBlob?: Blob;
   profilePhotoMimeType?: 'image/webp' | 'image/jpeg';
   profilePhotoFilename?: string;
+  coverPhotoBlob?: Blob;
+  coverPhotoMimeType?: 'image/webp' | 'image/jpeg';
+  coverPhotoFilename?: string;
   voiceAudioBlob?: Blob;
   voiceAudioFilename?: string;
   expectedLine?: string;

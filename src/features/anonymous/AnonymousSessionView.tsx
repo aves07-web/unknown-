@@ -22,6 +22,9 @@ import {
   DomainErrorCode,
   MATCH_PROMPT_DELAY_MS,
   MAX_CHAT_MESSAGE_LENGTH,
+  formatGenderLabel,
+  formatInterestLabel,
+  formatLocationLabel,
   isDomainError,
 } from '../../domain';
 import {
@@ -448,24 +451,24 @@ export function AnonymousSessionView({
   ];
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 bg-[#FFF8F5] dark:bg-[#191012]">
+    <div className="flex flex-col flex-1 min-h-0 bg-[#FFFFFF] dark:bg-[#000000]">
       {/* Sticky Header with Calm Text-Only Status */}
-      <header className="shrink-0 safe-top bg-[#FFF8F5] dark:bg-[#191012] border-b border-[#EEDCD6] dark:border-[#3B252A] relative z-20">
+      <header className="shrink-0 safe-top bg-[#FFFFFF] dark:bg-[#000000] border-b border-[#E4E4E7] dark:border-[#262626] relative z-20">
         <div className="h-[56px] px-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
             <button
               type="button"
               onClick={() => setEndConfirmOpen(true)}
               aria-label={t('anonymous.leaveSessionAction')}
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#2D1619] dark:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#09090B] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]"
             >
               <ArrowLeft className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
             </button>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#2D1619] dark:text-[#F7ECEE] truncate">
+              <p className="text-sm font-semibold text-[#09090B] dark:text-[#FAFAFA] truncate">
                 {session.peerAlias}
               </p>
-              <p className="text-[11px] text-[#75565B] dark:text-[#B89AA0] truncate">
+              <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] truncate">
                 {session.selfAlias} · {t('anonymous.headerStatus')}
               </p>
             </div>
@@ -476,7 +479,7 @@ export function AnonymousSessionView({
               type="button"
               onClick={() => setSafetyMode('report')}
               aria-label={t('anonymous.reportParticipant')}
-              className="min-h-[40px] px-2.5 rounded-[8px] border border-[#EBC2C8] dark:border-[#6B2B35] bg-[#FDF0F2] dark:bg-[#31151B] text-[#9B1C2E] dark:text-[#F06475] hover:bg-[#FCE4E6] dark:hover:bg-[#3D1F25] inline-flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]"
+              className="min-h-[40px] px-2.5 rounded-[8px] border border-[#EBC2C8] dark:border-[#6B2B35] bg-[#FDF0F2] dark:bg-[#31151B] text-[#9B1C2E] dark:text-[#F06475] hover:bg-[#FCE4E6] dark:hover:bg-[#3D1F25] inline-flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]"
             >
               <ShieldAlert className="w-3.5 h-3.5 stroke-[2]" aria-hidden="true" />
               <span>{t('anonymous.reportButtonShort')}</span>
@@ -489,7 +492,7 @@ export function AnonymousSessionView({
                 void startCall('ANONYMOUS_SESSION', session.sessionId)
               }
               aria-label={t('voice.startCallLabel')}
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#75565B] dark:text-[#B89AA0] hover:text-[#2D1619] dark:hover:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] disabled:opacity-40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#71717A] dark:text-[#A1A1AA] hover:text-[#09090B] dark:hover:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] disabled:opacity-40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]"
             >
               <Phone className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
             </button>
@@ -500,7 +503,7 @@ export function AnonymousSessionView({
                 onClick={() => setMenuOpen((prev) => !prev)}
                 aria-label={t('anonymous.sessionMenuLabel')}
                 aria-expanded={menuOpen}
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#75565B] dark:text-[#B89AA0] hover:text-[#2D1619] dark:hover:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#71717A] dark:text-[#A1A1AA] hover:text-[#09090B] dark:hover:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]"
               >
                 <MoreVertical
                   className="w-5 h-5 stroke-[1.75]"
@@ -517,7 +520,7 @@ export function AnonymousSessionView({
                   />
                   <div
                     role="menu"
-                    className="absolute right-1 top-12 z-30 w-56 rounded-[12px] bg-[#FFFFFF] dark:bg-[#24171A] border border-[#EEDCD6] dark:border-[#3B252A] py-1"
+                    className="absolute right-1 top-12 z-30 w-56 rounded-[12px] bg-[#FFFFFF] dark:bg-[#111111] border border-[#E4E4E7] dark:border-[#262626] py-1"
                   >
                     {session.status === 'ACTIVE' &&
                     session.revealState === 'NONE' ? (
@@ -562,7 +565,7 @@ export function AnonymousSessionView({
                         setSelectedKindNoteIndex(0);
                         setKindExitOpen(true);
                       }}
-                      className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 text-sm text-[#2D1619] dark:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] disabled:opacity-50 cursor-pointer text-left"
+                      className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 text-sm text-[#09090B] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] disabled:opacity-50 cursor-pointer text-left"
                     >
                       <HeartHandshake
                         className="w-4 h-4 stroke-[1.75]"
@@ -577,7 +580,7 @@ export function AnonymousSessionView({
                         setMenuOpen(false);
                         setEndConfirmOpen(true);
                       }}
-                      className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 text-sm text-[#2D1619] dark:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] cursor-pointer text-left"
+                      className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 text-sm text-[#09090B] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] cursor-pointer text-left"
                     >
                       <X
                         className="w-4 h-4 stroke-[1.75]"
@@ -585,7 +588,7 @@ export function AnonymousSessionView({
                       />
                       {t('anonymous.leaveSessionAction')}
                     </button>
-                    <div className="my-1 border-t border-[#EEDCD6] dark:border-[#3B252A]" />
+                    <div className="my-1 border-t border-[#E4E4E7] dark:border-[#262626]" />
                     <button
                       type="button"
                       role="menuitem"
@@ -610,17 +613,17 @@ export function AnonymousSessionView({
 
         {/* Two-Consent Reveal Strip */}
         {session.status === 'ACTIVE' ? (
-          <div className="px-4 py-2.5 border-t border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFFFFF] dark:bg-[#24171A]">
+          <div className="px-4 py-2.5 border-t border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#111111]">
             {session.revealState === 'PEER_REQUESTED' ? (
               <div className="flex flex-col gap-2">
                 <div className="flex flex-col gap-0.5">
-                  <p className="text-xs font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+                  <p className="text-xs font-semibold text-[#09090B] dark:text-[#FAFAFA]">
                     {t('anonymous.revealPeerTitle').replace(
                       '{alias}',
                       session.peerAlias
                     )}
                   </p>
-                  <p className="text-[11px] leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+                  <p className="text-[11px] leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                     {t('anonymous.revealPeerBody')}
                   </p>
                 </div>
@@ -644,7 +647,7 @@ export function AnonymousSessionView({
                 </div>
               </div>
             ) : session.revealState === 'SELF_REQUESTED' ? (
-              <div className="flex items-center gap-2 text-xs text-[#C83E4D] dark:text-[#E05A68]">
+              <div className="flex items-center gap-2 text-xs text-[#DC2636] dark:text-[#E53945]">
                 <UserCheck
                   className="w-4 h-4 shrink-0 stroke-[1.75]"
                   aria-hidden="true"
@@ -658,7 +661,7 @@ export function AnonymousSessionView({
               </div>
             ) : (
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[11px] leading-snug text-[#75565B] dark:text-[#B89AA0]">
+                <p className="text-[11px] leading-snug text-[#71717A] dark:text-[#A1A1AA]">
                   {t('anonymous.revealPrivacyFoot')}
                 </p>
                 <Button
@@ -702,7 +705,7 @@ export function AnonymousSessionView({
         ref={scrollContainerRef}
         className="flex-1 min-h-0 overflow-y-auto px-4 py-4 flex flex-col gap-3"
       >
-        <p className="text-[11px] leading-relaxed text-center text-[#75565B] dark:text-[#B89AA0] px-2">
+        <p className="text-[11px] leading-relaxed text-center text-[#71717A] dark:text-[#A1A1AA] px-2">
           {t('anonymous.privacyReminder')}
         </p>
 
@@ -712,16 +715,16 @@ export function AnonymousSessionView({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <Sparkles
-                  className="w-3.5 h-3.5 shrink-0 text-[#C83E4D] dark:text-[#E05A68] stroke-[1.75]"
+                  className="w-3.5 h-3.5 shrink-0 text-[#DC2636] dark:text-[#E53945] stroke-[1.75]"
                   aria-hidden="true"
                 />
-                <span className="text-[11px] font-medium text-[#75565B] dark:text-[#B89AA0] truncate">
+                <span className="text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA] truncate">
                   {session.sharedInterests && session.sharedInterests.length > 0
                     ? t('anonymous.icebreakerSharedPrefix').replace(
                         '{interests}',
                         session.sharedInterests
                           .slice(0, 2)
-                          .map((tag) => t(`profile.interestTags.${tag}`))
+                          .map((tag) => formatInterestLabel(tag, t))
                           .join(' · ')
                       )
                     : t('anonymous.icebreakerLabel')}
@@ -732,13 +735,13 @@ export function AnonymousSessionView({
                 onClick={() =>
                   setPromptIndex((prev) => (prev + 1) % icebreakerDeck.length)
                 }
-                className="min-h-[32px] px-2 inline-flex items-center gap-1 rounded-[6px] text-[11px] font-medium text-[#C83E4D] dark:text-[#E05A68] hover:bg-[#FCE4E6] dark:hover:bg-[#3D1F25] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                className="min-h-[32px] px-2 inline-flex items-center gap-1 rounded-[6px] text-[11px] font-medium text-[#DC2636] dark:text-[#E53945] hover:bg-[#FCE4E6] dark:hover:bg-[#3D1F25] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <RefreshCw className="w-3 h-3 stroke-[2]" aria-hidden="true" />
                 {t('anonymous.icebreakerNextPrompt')}
               </button>
             </div>
-            <p className="text-xs leading-relaxed text-[#2D1619] dark:text-[#F7ECEE]">
+            <p className="text-xs leading-relaxed text-[#09090B] dark:text-[#FAFAFA]">
               {getIcebreakerText(activeIcebreaker, locale)}
             </p>
           </Card>
@@ -748,14 +751,14 @@ export function AnonymousSessionView({
         {showInlineMatchPrompt ? (
           <Card
             padding="sm"
-            className="flex flex-col gap-2.5 border-[#EEDCD6] dark:border-[#3B252A]"
+            className="flex flex-col gap-2.5 border-[#E4E4E7] dark:border-[#262626]"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex flex-col gap-0.5 min-w-0">
-                <p className="text-xs font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+                <p className="text-xs font-semibold text-[#09090B] dark:text-[#FAFAFA]">
                   {t('anonymous.matchPromptTitle')}
                 </p>
-                <p className="text-[11px] leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+                <p className="text-[11px] leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                   {t('anonymous.matchPromptBody')}
                 </p>
               </div>
@@ -763,7 +766,7 @@ export function AnonymousSessionView({
                 type="button"
                 onClick={() => setMatchPromptDismissed(true)}
                 aria-label={t('anonymous.matchPromptDismiss')}
-                className="min-h-[36px] min-w-[36px] -mt-1 -mr-1 inline-flex items-center justify-center rounded-full text-[#75565B] dark:text-[#B89AA0] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] transition-colors cursor-pointer shrink-0"
+                className="min-h-[36px] min-w-[36px] -mt-1 -mr-1 inline-flex items-center justify-center rounded-full text-[#71717A] dark:text-[#A1A1AA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
               </button>
@@ -794,10 +797,10 @@ export function AnonymousSessionView({
           <div className="my-auto py-4">
             <Card padding="lg" className="flex flex-col gap-3">
               <div className="flex flex-col gap-1">
-                <h2 className="text-sm font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+                <h2 className="text-sm font-semibold text-[#09090B] dark:text-[#FAFAFA]">
                   {t('anonymous.emptyChatHeading')}
                 </h2>
-                <p className="text-xs leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+                <p className="text-xs leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                   {t('anonymous.emptyChatBody')
                     .replace('{self}', session.selfAlias)
                     .replace('{peer}', session.peerAlias)}
@@ -812,7 +815,7 @@ export function AnonymousSessionView({
                       setDraft(text);
                       composerRef.current?.focus();
                     }}
-                    className="min-h-[44px] px-3 py-2 text-left text-xs leading-snug rounded-[8px] border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFF8F5] dark:bg-[#191012] text-[#2D1619] dark:text-[#F7ECEE] hover:border-[#C83E4D] dark:hover:border-[#E05A68] transition-colors cursor-pointer"
+                    className="min-h-[44px] px-3 py-2 text-left text-xs leading-snug rounded-[8px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#000000] text-[#09090B] dark:text-[#FAFAFA] hover:border-[#DC2636] dark:hover:border-[#E53945] transition-colors cursor-pointer"
                   >
                     {text}
                   </button>
@@ -838,7 +841,7 @@ export function AnonymousSessionView({
                     msg.isSelf ? 'self-end items-end' : 'self-start items-start',
                   ].join(' ')}
                 >
-                  <span className="text-[11px] text-[#75565B] dark:text-[#B89AA0] mb-0.5 px-1">
+                  <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] mb-0.5 px-1">
                     {msg.senderAlias}
                   </span>
                   <div
@@ -847,13 +850,13 @@ export function AnonymousSessionView({
                       msg.isSelf
                         ? isFailed
                           ? 'bg-[#FDF0F2] dark:bg-[#31151B] text-[#9B1C2E] dark:text-[#F06475] border border-[#EBC2C8] dark:border-[#6B2B35]'
-                          : 'bg-[#2D1619] text-[#FFF8F5] dark:bg-[#3B252A] dark:text-[#F7ECEE] dark:border dark:border-[#593038]'
-                        : 'bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A]',
+                          : 'bg-[#09090B] text-[#FFFFFF] dark:bg-[#262626] dark:text-[#FAFAFA] dark:border dark:border-[#593038]'
+                        : 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626]',
                     ].join(' ')}
                   >
                     {msg.body}
                   </div>
-                  <div className="mt-1 px-0.5 flex items-center gap-2 text-[11px] text-[#75565B] dark:text-[#B89AA0]">
+                  <div className="mt-1 px-0.5 flex items-center gap-2 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
                     <span className="tabular-nums">{formattedTime}</span>
                     {msg.isSelf ? (
                       isSending ? (
@@ -888,11 +891,11 @@ export function AnonymousSessionView({
 
         {/* Collapsed Local Preview QA Drawer (mock mode only) */}
         {mockAdapter && session.status === 'ACTIVE' ? (
-          <div className="pt-2 border-t border-[#EEDCD6] dark:border-[#3B252A]">
+          <div className="pt-2 border-t border-[#E4E4E7] dark:border-[#262626]">
             <button
               type="button"
               onClick={() => setPreviewToolsOpen((prev) => !prev)}
-              className="min-h-[36px] w-full flex items-center justify-between text-[11px] font-medium text-[#75565B] dark:text-[#B89AA0] hover:text-[#2D1619] dark:hover:text-[#F7ECEE] cursor-pointer"
+              className="min-h-[36px] w-full flex items-center justify-between text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA] hover:text-[#09090B] dark:hover:text-[#FAFAFA] cursor-pointer"
             >
               <span>{t('anonymous.previewToolsToggle')}</span>
               <ChevronDown
@@ -1005,7 +1008,7 @@ export function AnonymousSessionView({
       {/* Sticky Keyboard-Safe Composer */}
       <form
         onSubmit={(e) => void handleSend(e)}
-        className="shrink-0 keyboard-safe-bottom safe-x bg-[#FFFFFF] dark:bg-[#24171A] border-t border-[#EEDCD6] dark:border-[#3B252A] px-3 py-2.5 flex flex-col gap-1.5"
+        className="shrink-0 keyboard-safe-bottom safe-x bg-[#FFFFFF] dark:bg-[#111111] border-t border-[#E4E4E7] dark:border-[#262626] px-3 py-2.5 flex flex-col gap-1.5"
       >
         {composerError ? (
           <p className="text-xs text-[#9B1C2E] dark:text-[#F06475] px-1">
@@ -1046,7 +1049,7 @@ export function AnonymousSessionView({
                 '{alias}',
                 session.peerAlias
               )}
-              className="w-full min-h-[44px] max-h-[112px] px-3 py-2.5 text-sm leading-snug rounded-[8px] bg-[#FFF8F5] dark:bg-[#191012] text-[#2D1619] dark:text-[#F7ECEE] placeholder:text-[#75565B] dark:placeholder:text-[#B89AA0] border border-[#EEDCD6] dark:border-[#3B252A] focus:outline-none focus:ring-2 focus:ring-[#C83E4D] dark:focus:ring-[#E05A68] resize-none overflow-y-auto disabled:opacity-50"
+              className="w-full min-h-[44px] max-h-[112px] px-3 py-2.5 text-sm leading-snug rounded-[8px] bg-[#FFFFFF] dark:bg-[#000000] text-[#09090B] dark:text-[#FAFAFA] placeholder:text-[#71717A] dark:placeholder:text-[#A1A1AA] border border-[#E4E4E7] dark:border-[#262626] focus:outline-none focus:ring-2 focus:ring-[#DC2636] dark:focus:ring-[#E53945] resize-none overflow-y-auto disabled:opacity-50"
             />
           </div>
 
@@ -1056,7 +1059,7 @@ export function AnonymousSessionView({
               session.status !== 'ACTIVE' || draft.trim().length === 0
             }
             aria-label={t('matches.sendButton')}
-            className="min-h-[44px] min-w-[44px] px-3.5 inline-flex items-center justify-center rounded-[8px] bg-[#C83E4D] text-[#FFFFFF] hover:bg-[#A62F3C] dark:bg-[#E05A68] dark:text-[#191012] dark:hover:bg-[#C84553] dark:hover:text-[#FFFFFF] disabled:opacity-45 disabled:pointer-events-none transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68] shrink-0"
+            className="min-h-[44px] min-w-[44px] px-3.5 inline-flex items-center justify-center rounded-[8px] bg-[#DC2636] text-[#FFFFFF] hover:bg-[#B91C1C] dark:bg-[#E53945] dark:text-[#000000] dark:hover:bg-[#DC2636] dark:hover:text-[#FFFFFF] disabled:opacity-45 disabled:pointer-events-none transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945] shrink-0"
           >
             <SendHorizontal className="w-4 h-4 stroke-[2]" aria-hidden="true" />
           </button>
@@ -1064,7 +1067,7 @@ export function AnonymousSessionView({
 
         {draft.length > 750 ? (
           <div className="flex justify-end px-1">
-            <span className="text-[11px] tabular-nums text-[#75565B] dark:text-[#B89AA0]">
+            <span className="text-[11px] tabular-nums text-[#71717A] dark:text-[#A1A1AA]">
               {draft.length}/{MAX_CHAT_MESSAGE_LENGTH}
             </span>
           </div>
@@ -1079,7 +1082,7 @@ export function AnonymousSessionView({
         closeLabel={t('common.close')}
       >
         <div className="flex flex-col gap-4">
-          <p className="text-sm leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+          <p className="text-sm leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
             {t('anonymous.endConfirmBody')}
           </p>
           <div className="grid grid-cols-2 gap-3">
@@ -1123,7 +1126,7 @@ export function AnonymousSessionView({
         closeLabel={t('common.close')}
       >
         <div className="flex flex-col gap-3.5">
-          <p className="text-xs leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+          <p className="text-xs leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
             {t('matches.endKindlyBody')}
           </p>
           <div className="flex flex-col gap-2">
@@ -1139,8 +1142,8 @@ export function AnonymousSessionView({
                   className={[
                     'min-h-[44px] px-3 py-2.5 rounded-[8px] border text-left text-xs leading-relaxed transition-colors cursor-pointer',
                     selected
-                      ? 'bg-[#FCE4E6] dark:bg-[#3D1F25] border-[#C83E4D] dark:border-[#E05A68] text-[#2D1619] dark:text-[#F7ECEE]'
-                      : 'bg-[#FFF8F5] dark:bg-[#191012] border-[#EEDCD6] dark:border-[#3B252A] text-[#75565B] dark:text-[#B89AA0]',
+                      ? 'bg-[#FCE4E6] dark:bg-[#3D1F25] border-[#DC2636] dark:border-[#E53945] text-[#09090B] dark:text-[#FAFAFA]'
+                      : 'bg-[#FFFFFF] dark:bg-[#000000] border-[#E4E4E7] dark:border-[#262626] text-[#71717A] dark:text-[#A1A1AA]',
                   ].join(' ')}
                 >
                   {note}
@@ -1179,13 +1182,13 @@ export function AnonymousSessionView({
         {session.revealedPeerProfile ? (
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#FCE4E6] dark:bg-[#3D1F25] text-[#C83E4D] dark:text-[#E05A68] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-[#FCE4E6] dark:bg-[#3D1F25] text-[#DC2636] dark:text-[#E53945] flex items-center justify-center shrink-0">
                 <UserCheck
                   className="w-5 h-5 stroke-[1.75]"
                   aria-hidden="true"
                 />
               </div>
-              <p className="text-sm leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+              <p className="text-sm leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                 {t('anonymous.revealedModalBody')}
               </p>
             </div>
@@ -1201,20 +1204,18 @@ export function AnonymousSessionView({
                 size="lg"
               />
               <div className="min-w-0 flex flex-col gap-0.5">
-                <h3 className="text-base font-semibold text-[#2D1619] dark:text-[#F7ECEE] truncate">
+                <h3 className="text-base font-semibold text-[#09090B] dark:text-[#FAFAFA] truncate">
                   {session.revealedPeerProfile.displayName},{' '}
                   <span className="tabular-nums">
                     {session.revealedPeerProfile.age}
                   </span>
                 </h3>
-                <p className="text-xs text-[#75565B] dark:text-[#B89AA0] truncate">
-                  {t(`profile.cities.${session.revealedPeerProfile.city}`)} ·{' '}
-                  {t(
-                    `profile.genderOptions.${session.revealedPeerProfile.gender}`
-                  )}
+                <p className="text-xs text-[#71717A] dark:text-[#A1A1AA] truncate">
+                  {formatLocationLabel(session.revealedPeerProfile, t)} ·{' '}
+                  {formatGenderLabel(session.revealedPeerProfile, t)}
                 </p>
                 {session.revealedPeerProfile.bio ? (
-                  <p className="text-xs text-[#2D1619] dark:text-[#F7ECEE] line-clamp-2 pt-0.5">
+                  <p className="text-xs text-[#09090B] dark:text-[#FAFAFA] line-clamp-2 pt-0.5">
                     {session.revealedPeerProfile.bio}
                   </p>
                 ) : null}

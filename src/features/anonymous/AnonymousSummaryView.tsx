@@ -51,7 +51,7 @@ export function AnonymousSummaryView({
     <div className="flex flex-col gap-4">
       <Card padding="lg" className="flex flex-col gap-3">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#FBF0EC] dark:bg-[#2E1E22] flex items-center justify-center shrink-0 text-[#75565B] dark:text-[#B89AA0]">
+          <div className="w-10 h-10 rounded-full bg-[#F4F4F5] dark:bg-[#18181B] flex items-center justify-center shrink-0 text-[#71717A] dark:text-[#A1A1AA]">
             {reported ? (
               <ShieldCheck className="w-5 h-5 stroke-[1.75] text-[#246B45] dark:text-[#6DD39C]" aria-hidden="true" />
             ) : (
@@ -59,13 +59,13 @@ export function AnonymousSummaryView({
             )}
           </div>
           <div className="flex flex-col gap-1 min-w-0">
-            <p className="text-xs text-[#75565B] dark:text-[#B89AA0] tabular-nums">
+            <p className="text-xs text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
               {session.peerAlias} · {formattedTime}
             </p>
-            <h2 className="text-base font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+            <h2 className="text-base font-semibold text-[#09090B] dark:text-[#FAFAFA]">
               {title}
             </h2>
-            <p className="text-sm leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+            <p className="text-sm leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
               {body}
             </p>
           </div>
@@ -74,10 +74,10 @@ export function AnonymousSummaryView({
 
       <Card padding="md" className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h3 className="text-sm font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+          <h3 className="text-sm font-semibold text-[#09090B] dark:text-[#FAFAFA]">
             {t('anonymous.summarySafetyHeading')}
           </h3>
-          <p className="text-xs leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+          <p className="text-xs leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
             {t('anonymous.summarySafetyBody')}
           </p>
         </div>

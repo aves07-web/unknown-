@@ -90,10 +90,10 @@ export function BlockListSheet({ open, onClose }: BlockListSheetProps) {
               className="flex items-center justify-between gap-3"
             >
               <div className="min-w-0 flex flex-col">
-                <span className="text-sm font-medium text-[#2D1619] dark:text-[#F7ECEE] truncate">
+                <span className="text-sm font-medium text-[#09090B] dark:text-[#FAFAFA] truncate">
                   {item.blockedLabel}
                 </span>
-                <span className="text-xs text-[#75565B] dark:text-[#B89AA0] tabular-nums">
+                <span className="text-xs text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
                   {new Date(item.createdAtIso).toLocaleDateString(
                     locale === 'bn' ? 'bn-BD' : 'en-US'
                   )}

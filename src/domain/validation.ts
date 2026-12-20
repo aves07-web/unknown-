@@ -5,6 +5,7 @@ import {
   DiscoveryPreferencesDTO,
   SafetyReportReason,
   UpsertProfileInput,
+  resolveBangladeshCity,
 } from './models';
 
 export const MIN_LEGAL_AGE = 18;
@@ -12,8 +13,9 @@ export const MAX_AGE = 99;
 export const MAX_BIO_LENGTH = 300;
 export const MAX_PROMPT_ANSWER_LENGTH = 200;
 export const MAX_PROMPTS_PER_PROFILE = 3;
-export const MAX_INTERESTS_PER_PROFILE = 6;
-export const MAX_PHOTOS_PER_PROFILE = 1;
+export const MAX_INTERESTS_PER_PROFILE = 10;
+export const MAX_CUSTOM_INTEREST_LENGTH = 24;
+export const MAX_PHOTOS_PER_PROFILE = 4;
 export const MAX_COMPRESSED_PHOTO_BYTES = 500 * 1024;
 export const MAX_CHAT_MESSAGE_LENGTH = 1000;
 export const MATCH_PROMPT_DELAY_MS = 5 * 60 * 1000;
@@ -70,7 +72,7 @@ export function assertAtLeast18(
   if (age < MIN_LEGAL_AGE) {
     throw new DomainError(
       DomainErrorCode.AGE_VERIFICATION_REQUIRED,
-      'You must be at least 18 years old to use UNKNOWN.',
+      'You must be at least 18 years old to use Alap.',
       { field: 'dateOfBirthIso' }
     );
   }
@@ -134,6 +136,44 @@ export function validatePseudonym(pseudonym: string): string {
   return trimmed;
 }
 
+export function sanitizeInterestsList(interests: string[]): string[] {
+  const seen = new Set<string>();
+  const cleaned: string[] = [];
+
+  for (const raw of interests) {
+    const trimmed = raw.trim().replace(/\s+/g, ' ');
+    if (!trimmed) continue;
+    if (trimmed.length > MAX_CUSTOM_INTEREST_LENGTH) {
+      throw new DomainError(
+        DomainErrorCode.VALIDATION_ERROR,
+        `Each interest must be ${MAX_CUSTOM_INTEREST_LENGTH} characters or fewer.`,
+        { field: 'interests' }
+      );
+    }
+    if (EMAIL_OR_URL_PATTERN.test(trimmed) || PHONE_DIGITS_PATTERN.test(trimmed)) {
+      throw new DomainError(
+        DomainErrorCode.VALIDATION_ERROR,
+        'Interests cannot contain contact details or links.',
+        { field: 'interests' }
+      );
+    }
+    const lower = trimmed.toLowerCase();
+    if (seen.has(lower)) continue;
+    seen.add(lower);
+    cleaned.push(trimmed);
+  }
+
+  if (cleaned.length > MAX_INTERESTS_PER_PROFILE) {
+    throw new DomainError(
+      DomainErrorCode.VALIDATION_ERROR,
+      `Select up to ${MAX_INTERESTS_PER_PROFILE} interests.`,
+      { field: 'interests' }
+    );
+  }
+
+  return cleaned;
+}
+
 export function validateProfileInput(
   input: UpsertProfileInput
 ): UpsertProfileInput {
@@ -156,13 +196,52 @@ export function validateProfileInput(
     );
   }
 
-  if (input.interests.length > MAX_INTERESTS_PER_PROFILE) {
+  let genderCustom: string | undefined;
+  if (input.gender === 'CUSTOM') {
+    const trimmedCustom = (input.genderCustom ?? '').trim();
+    if (trimmedCustom.length < 1 || trimmedCustom.length > 32) {
+      throw new DomainError(
+        DomainErrorCode.VALIDATION_ERROR,
+        'Enter a custom gender label between 1 and 32 characters.',
+        { field: 'genderCustom' }
+      );
+    }
+    if (
+      EMAIL_OR_URL_PATTERN.test(trimmedCustom) ||
+      PHONE_DIGITS_PATTERN.test(trimmedCustom)
+    ) {
+      throw new DomainError(
+        DomainErrorCode.VALIDATION_ERROR,
+        'Gender label cannot contain contact details or links.',
+        { field: 'genderCustom' }
+      );
+    }
+    genderCustom = trimmedCustom;
+  }
+
+  const trimmedLocation = (input.location ?? '').trim();
+  if (trimmedLocation.length > 64) {
     throw new DomainError(
       DomainErrorCode.VALIDATION_ERROR,
-      `Select up to ${MAX_INTERESTS_PER_PROFILE} interests.`,
-      { field: 'interests' }
+      'Location must be 64 characters or fewer.',
+      { field: 'location' }
     );
   }
+  if (
+    trimmedLocation &&
+    (EMAIL_OR_URL_PATTERN.test(trimmedLocation) ||
+      PHONE_DIGITS_PATTERN.test(trimmedLocation))
+  ) {
+    throw new DomainError(
+      DomainErrorCode.VALIDATION_ERROR,
+      'Location cannot contain contact details or links.',
+      { field: 'location' }
+    );
+  }
+
+  const resolvedLocation = trimmedLocation || input.city;
+  const resolvedCity = resolveBangladeshCity(resolvedLocation);
+  const sanitizedInterests = sanitizeInterestsList(input.interests);
 
   if (input.prompts.length > MAX_PROMPTS_PER_PROFILE) {
     throw new DomainError(
@@ -195,9 +274,12 @@ export function validateProfileInput(
   return {
     ...input,
     displayName,
+    genderCustom,
+    city: resolvedCity,
+    location: resolvedLocation,
     bio,
     intention: input.intention,
-    interests: Array.from(new Set(input.interests)),
+    interests: sanitizedInterests,
     area: input.area?.trim() || undefined,
     prompts: sanitizedPrompts,
   };

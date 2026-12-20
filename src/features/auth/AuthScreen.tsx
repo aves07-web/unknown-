@@ -99,29 +99,29 @@ export function AuthScreen() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <p className="text-xs font-medium text-[#C83E4D] dark:text-[#E05A68]">
+        <p className="text-xs font-medium text-[#DC2636] dark:text-[#E53945]">
           {t('app.regionLabel')}
         </p>
-        <h2 className="text-xl font-semibold tracking-tight text-[#2D1619] dark:text-[#F7ECEE] text-balance">
+        <h2 className="text-xl font-semibold tracking-tight text-[#09090B] dark:text-[#FAFAFA] text-balance">
           {t('auth.welcomeHeading')}
         </h2>
-        <p className="text-sm leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+        <p className="text-sm leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
           {t('auth.welcomeBody')}
         </p>
       </div>
 
       <Card padding="md" className="flex flex-col gap-4">
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-[8px] bg-[#FFF8F5] dark:bg-[#191012] border border-[#EEDCD6] dark:border-[#3B252A]">
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-[8px] bg-[#FFFFFF] dark:bg-[#000000] border border-[#E4E4E7] dark:border-[#262626]">
           <button
             type="button"
             onClick={() => handleModeSwitch('signin')}
             aria-pressed={mode === 'signin'}
             className={[
               'min-h-[40px] px-3 rounded-[6px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]',
               mode === 'signin'
-                ? 'bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A]'
-                : 'text-[#75565B] dark:text-[#B89AA0] hover:text-[#2D1619] dark:hover:text-[#F7ECEE]',
+                ? 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626]'
+                : 'text-[#71717A] dark:text-[#A1A1AA] hover:text-[#09090B] dark:hover:text-[#FAFAFA]',
             ].join(' ')}
           >
             {t('auth.modeSignIn')}
@@ -132,10 +132,10 @@ export function AuthScreen() {
             aria-pressed={mode === 'create'}
             className={[
               'min-h-[40px] px-3 rounded-[6px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]',
               mode === 'create'
-                ? 'bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A]'
-                : 'text-[#75565B] dark:text-[#B89AA0] hover:text-[#2D1619] dark:hover:text-[#F7ECEE]',
+                ? 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626]'
+                : 'text-[#71717A] dark:text-[#A1A1AA] hover:text-[#09090B] dark:hover:text-[#FAFAFA]',
             ].join(' ')}
           >
             {t('auth.modeCreate')}
@@ -187,11 +187,11 @@ export function AuthScreen() {
         </form>
 
         <div className="flex items-center gap-3">
-          <div className="h-px flex-1 bg-[#EEDCD6] dark:bg-[#3B252A]" />
-          <span className="text-xs text-[#75565B] dark:text-[#B89AA0]">
+          <div className="h-px flex-1 bg-[#E4E4E7] dark:bg-[#262626]" />
+          <span className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
             {t('auth.dividerOr')}
           </span>
-          <div className="h-px flex-1 bg-[#EEDCD6] dark:bg-[#3B252A]" />
+          <div className="h-px flex-1 bg-[#E4E4E7] dark:bg-[#262626]" />
         </div>
 
         <Button

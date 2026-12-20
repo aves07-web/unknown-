@@ -33,7 +33,7 @@ export interface MatchMetadataExport {
 
 export interface UserDataExportBundle {
   exportedAtIso: string;
-  app: 'UNKNOWN';
+  app: 'Alap';
   privateAccount: {
     uid: string;
     role: PrivateIdentityDTO['role'];
@@ -110,7 +110,7 @@ export async function buildAndDownloadUserData(
 
   const exportBundle: UserDataExportBundle = {
     exportedAtIso: new Date().toISOString(),
-    app: 'UNKNOWN',
+    app: 'Alap',
     privateAccount: {
       uid: identity.uid,
       role: identity.role,
@@ -157,7 +157,7 @@ export async function buildAndDownloadUserData(
     const dateSlug = exportBundle.exportedAtIso.slice(0, 10);
     const link = document.createElement('a');
     link.href = objectUrl;
-    link.download = `unknown-my-data-${dateSlug}.json`;
+    link.download = `alap-my-data-${dateSlug}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

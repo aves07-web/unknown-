@@ -17,7 +17,11 @@ import {
 import { Button, Card, ModalSheet } from '../../components/ui';
 import { useI18n } from '../../i18n';
 import { getSafetyRepository } from '../../repositories';
-import { ProfileLayout } from '../profile/ProfileLayout';
+import { PhotoLightboxModal } from '../profile/PhotoLightboxModal';
+import {
+  ProfileLayout,
+  getVisibleProfileGridPhotos,
+} from '../profile/ProfileLayout';
 
 export interface ProfileDetailSheetProps {
   profile: PublicProfileDTO | null;
@@ -72,6 +76,7 @@ export function ProfileDetailSheet({
   const safetyRepo = useMemo(() => getSafetyRepository(), []);
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [safetyMode, setSafetyMode] = useState<'none' | 'block' | 'report'>(
     initialSafetyMode
   );
@@ -86,16 +91,19 @@ export function ProfileDetailSheet({
     if (open) {
       setSafetyMode(initialSafetyMode);
       setMenuOpen(initialSafetyMode !== 'none');
+      setLightboxIndex(null);
       setSafetyError(undefined);
       setReportReceipt(undefined);
       setCopiedLink(false);
     } else {
       setMenuOpen(false);
+      setLightboxIndex(null);
     }
   }, [open, initialSafetyMode]);
 
   const resetAndClose = () => {
     setMenuOpen(false);
+    setLightboxIndex(null);
     setSafetyMode('none');
     setDetails('');
     setSafetyError(undefined);
@@ -205,6 +213,18 @@ export function ProfileDetailSheet({
         ? t('discover.reportTitle')
         : t('profile.menuSheetTitleVisitor');
 
+  const isMatchedOnlyLocked =
+    forceHidePhotos ||
+    (!isMatched &&
+      profile.visibilitySettings.photoVisibility === 'MATCHED_ONLY');
+  const shouldBlurPhotos =
+    !isMatched &&
+    !forceHidePhotos &&
+    Boolean(profile.visibilitySettings.blurPhotosUntilMatched);
+  const visitorGridPhotos = isMatchedOnlyLocked
+    ? []
+    : getVisibleProfileGridPhotos(profile, false);
+
   return (
     <>
       <ModalSheet
@@ -213,7 +233,7 @@ export function ProfileDetailSheet({
         title={profile.displayName}
         closeLabel={t('common.close')}
       >
-        <div className="-mx-4 -my-4 px-4 py-4 bg-[#FFF8F5] dark:bg-[#191012] min-h-full flex flex-col gap-3">
+        <div className="-mx-4 -my-4 px-4 py-4 bg-[#FFFFFF] dark:bg-[#000000] min-h-full flex flex-col gap-3">
           {reportReceipt ? (
             <div className="rounded-[8px] border border-[#C5E4D3] dark:border-[#2A4F3B] bg-[#E6F4EC] dark:bg-[#1B3326] px-3 py-2.5 text-xs text-[#246B45] dark:text-[#6DD39C]">
               {reportReceipt}
@@ -227,16 +247,29 @@ export function ProfileDetailSheet({
             forceHidePhotos={forceHidePhotos}
             hiddenPhotosNotice={hiddenPhotosNotice}
             bleedClassName="-mx-4 -mt-4"
+            bottomClassName="pb-10"
             onOpenMenu={() => {
               setSafetyMode('none');
               setSafetyError(undefined);
               setCopiedLink(false);
               setMenuOpen(true);
             }}
+            onSelectGridPhoto={(index) => setLightboxIndex(index)}
             visitorActions={visitorActions}
           />
         </div>
       </ModalSheet>
+
+      <PhotoLightboxModal
+        open={open && !isMatchedOnlyLocked && lightboxIndex !== null}
+        photos={visitorGridPhotos}
+        currentIndex={lightboxIndex ?? 0}
+        displayName={profile.displayName}
+        isOwnProfile={false}
+        blurred={shouldBlurPhotos}
+        onChangeIndex={(next) => setLightboxIndex(next)}
+        onClose={() => setLightboxIndex(null)}
+      />
 
       <ModalSheet
         open={open && menuOpen}
@@ -251,7 +284,7 @@ export function ProfileDetailSheet({
       >
         {safetyMode === 'block' ? (
           <div className="flex flex-col gap-3.5">
-            <p className="text-xs leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+            <p className="text-xs leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
               {t('discover.blockConfirmBody')}
             </p>
             {safetyError ? (
@@ -289,7 +322,7 @@ export function ProfileDetailSheet({
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="visitor-report-reason-select"
-                className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]"
+                className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]"
               >
                 {t('discover.reportReasonLabel')}
               </label>
@@ -300,7 +333,7 @@ export function ProfileDetailSheet({
                   setReason(e.target.value as SafetyReportReason)
                 }
                 disabled={busy}
-                className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A] focus:border-[#C83E4D] dark:focus:border-[#E05A68] focus:outline-none"
+                className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626] focus:border-[#DC2636] dark:focus:border-[#E53945] focus:outline-none"
               >
                 {REPORT_REASONS.map((r) => (
                   <option key={r} value={r}>
@@ -313,7 +346,7 @@ export function ProfileDetailSheet({
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="visitor-report-details-input"
-                className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]"
+                className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]"
               >
                 {t('discover.reportDetailsLabel')}
               </label>
@@ -325,7 +358,7 @@ export function ProfileDetailSheet({
                 onChange={(e) => setDetails(e.target.value)}
                 placeholder={t('discover.reportDetailsPlaceholder')}
                 disabled={busy}
-                className="w-full px-3 py-2 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] placeholder:text-[#75565B] dark:placeholder:text-[#B89AA0] border border-[#EEDCD6] dark:border-[#3B252A] focus:border-[#C83E4D] dark:focus:border-[#E05A68] focus:outline-none resize-none"
+                className="w-full px-3 py-2 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] placeholder:text-[#71717A] dark:placeholder:text-[#A1A1AA] border border-[#E4E4E7] dark:border-[#262626] focus:border-[#DC2636] dark:focus:border-[#E53945] focus:outline-none resize-none"
               />
             </div>
 
@@ -335,7 +368,7 @@ export function ProfileDetailSheet({
               </p>
             ) : null}
 
-            <p className="text-[11px] leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+            <p className="text-[11px] leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
               {t('discover.reportRetentionNote')}
             </p>
 
@@ -359,13 +392,13 @@ export function ProfileDetailSheet({
         ) : (
           <Card
             padding="none"
-            className="divide-y divide-[#EEDCD6] dark:divide-[#3B252A] overflow-hidden"
+            className="divide-y divide-[#E4E4E7] dark:divide-[#262626] overflow-hidden"
           >
             {profile.visibilitySettings.discoveryVisible ? (
               <button
                 type="button"
                 onClick={() => void handleCopyProfileLink()}
-                className="w-full min-h-[48px] px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] transition-colors cursor-pointer"
+                className="w-full min-h-[48px] px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-3 min-w-0">
                   {copiedLink ? (
@@ -375,11 +408,11 @@ export function ProfileDetailSheet({
                     />
                   ) : (
                     <Link2
-                      className="w-4 h-4 shrink-0 text-[#75565B] dark:text-[#B89AA0] stroke-[1.75]"
+                      className="w-4 h-4 shrink-0 text-[#71717A] dark:text-[#A1A1AA] stroke-[1.75]"
                       aria-hidden="true"
                     />
                   )}
-                  <span className="text-sm font-medium text-[#2D1619] dark:text-[#F7ECEE] truncate">
+                  <span className="text-sm font-medium text-[#09090B] dark:text-[#FAFAFA] truncate">
                     {copiedLink
                       ? t('profile.profileLinkCopied')
                       : t('profile.copyProfileLink')}
@@ -395,10 +428,10 @@ export function ProfileDetailSheet({
                   setMenuOpen(false);
                   onUnmatch();
                 }}
-                className="w-full min-h-[48px] px-3.5 py-2.5 flex items-center gap-3 text-left text-sm font-medium text-[#2D1619] dark:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] transition-colors cursor-pointer"
+                className="w-full min-h-[48px] px-3.5 py-2.5 flex items-center gap-3 text-left text-sm font-medium text-[#09090B] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
               >
                 <UserMinus
-                  className="w-4 h-4 shrink-0 text-[#75565B] dark:text-[#B89AA0] stroke-[1.75]"
+                  className="w-4 h-4 shrink-0 text-[#71717A] dark:text-[#A1A1AA] stroke-[1.75]"
                   aria-hidden="true"
                 />
                 <span>{t('matches.unmatchButton')}</span>

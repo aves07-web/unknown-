@@ -40,7 +40,7 @@ function isAccountDeletionHash(): boolean {
   return window.location.hash === '#/account-deletion';
 }
 
-function UnknownShellApp() {
+function AlapShellApp() {
   useMobileViewport();
   const { t } = useI18n();
   const { gateStatus, identity } = useAuth();
@@ -161,7 +161,7 @@ function UnknownShellApp() {
             type="button"
             onClick={() => setSettingsOpen(true)}
             aria-label={t('header.settingsButton')}
-            className="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center rounded-full text-[#75565B] dark:text-[#B89AA0] hover:text-[#2D1619] dark:hover:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]"
+            className="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center rounded-full text-[#71717A] dark:text-[#A1A1AA] hover:text-[#09090B] dark:hover:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]"
           >
             <SlidersHorizontal
               className="w-5 h-5 stroke-[1.75]"
@@ -197,17 +197,17 @@ function UnknownShellApp() {
                 <div className="w-9 h-9 rounded-full bg-[#FDF0F2] dark:bg-[#31151B] text-[#9B1C2E] dark:text-[#F06475] flex items-center justify-center shrink-0">
                   <Trash2 className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
                 </div>
-                <h2 className="text-base font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+                <h2 className="text-base font-semibold text-[#09090B] dark:text-[#FAFAFA]">
                   {t('settings.webDeletionTitle')}
                 </h2>
               </div>
-              <p className="text-sm leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+              <p className="text-sm leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                 {t('settings.webDeletionBody')}
               </p>
-              <div className="rounded-[8px] border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFF8F5] dark:bg-[#191012] p-3 flex flex-col gap-2 text-xs leading-relaxed text-[#2D1619] dark:text-[#F7ECEE]">
+              <div className="rounded-[8px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#000000] p-3 flex flex-col gap-2 text-xs leading-relaxed text-[#09090B] dark:text-[#FAFAFA]">
                 <p>{t('settings.webDeletionStep1')}</p>
                 <p>{t('settings.webDeletionStep2')}</p>
-                <p className="text-[#75565B] dark:text-[#B89AA0]">
+                <p className="text-[#71717A] dark:text-[#A1A1AA]">
                   {t('settings.webDeletionStep3')}
                 </p>
               </div>
@@ -302,7 +302,7 @@ export default function App() {
       <I18nProvider>
         <AuthProvider>
           <VoiceCallProvider>
-            <UnknownShellApp />
+            <AlapShellApp />
           </VoiceCallProvider>
         </AuthProvider>
       </I18nProvider>

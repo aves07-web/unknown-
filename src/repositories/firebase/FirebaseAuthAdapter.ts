@@ -7,8 +7,11 @@ import {
   MAX_COMPRESSED_PHOTO_BYTES,
   PrivateIdentityDTO,
   PublicProfileDTO,
+  resolveBangladeshCity,
+  sanitizeInterestsList,
   validateEmail,
   validatePassword,
+  validatePseudonym,
 } from '../../domain';
 import {
   AgeAndConsentInput,
@@ -284,13 +287,26 @@ export class FirebaseAuthAdapter implements AuthRepository {
       consentTimestamps[type] = now;
     }
 
+    const displayName = input.displayName?.trim()
+      ? validatePseudonym(input.displayName)
+      : 'New Member';
+    const gender = input.gender ?? 'NON_BINARY';
+    const genderCustom =
+      gender === 'CUSTOM' ? input.genderCustom?.trim() || undefined : undefined;
+    const interestedIn = input.interestedIn ?? 'EVERYONE';
+    const location = input.location?.trim() || input.city || 'Dhaka';
+    const city = input.city ?? resolveBangladeshCity(location);
+    const interests = sanitizeInterestsList(input.interests ?? []);
+
     const updatedIdentity: PrivateIdentityDTO = {
       ...existing,
       publicProfileId,
       dateOfBirth: input.dateOfBirthIso,
+      birthdate: input.dateOfBirthIso,
       accountStatus: 'ACTIVE',
       is18PlusVerified: true,
       onboardingCompleted: true,
+      onboardingComplete: true,
       consentTimestamps,
       consents: input.acceptedConsents.map((type) => ({
         type,
@@ -310,13 +326,16 @@ export class FirebaseAuthAdapter implements AuthRepository {
     await bridge.writePrivateIdentity(uid, updatedIdentity);
     await bridge.writePublicProfile(publicProfileId, {
       profileId: publicProfileId,
-      displayName: 'New Member',
+      displayName,
       age,
-      gender: 'NON_BINARY',
-      interestedIn: 'EVERYONE',
-      city: 'Dhaka',
+      gender,
+      genderCustom,
+      interestedIn,
+      intention: input.intention,
+      city,
+      location,
       bio: '',
-      interests: [],
+      interests,
       prompts: [],
       galleryPhotos: [],
       photos: [],

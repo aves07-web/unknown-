@@ -173,16 +173,35 @@ export class SpringBootAuthAdapter implements AuthRepository {
           { field: 'photo' }
         );
       }
+    }
 
+    if (input.coverPhotoBlob) {
+      if (input.coverPhotoBlob.size >= MAX_COMPRESSED_PHOTO_BYTES) {
+        throw new DomainError(
+          DomainErrorCode.VALIDATION_ERROR,
+          'Cover photo must be strictly under 500 KB.',
+          { field: 'photo' }
+        );
+      }
+    }
+
+    if (input.profilePhotoBlob || input.coverPhotoBlob) {
       // Send multipart/form-data payload to /api/v1/auth/onboarding.
-      // IMPORTANT: Backend must re-validate profile_photo size (< 500 KB / 512,000 bytes),
-      // verify image magic bytes, and validate voice_audio against expected_line server-side.
       const formData = new FormData();
-      formData.append(
-        'profile_photo',
-        input.profilePhotoBlob,
-        input.profilePhotoFilename || 'profile.webp'
-      );
+      if (input.profilePhotoBlob) {
+        formData.append(
+          'profile_photo',
+          input.profilePhotoBlob,
+          input.profilePhotoFilename || 'profile.webp'
+        );
+      }
+      if (input.coverPhotoBlob) {
+        formData.append(
+          'cover_photo',
+          input.coverPhotoBlob,
+          input.coverPhotoFilename || 'cover.webp'
+        );
+      }
       if (input.voiceAudioBlob) {
         formData.append(
           'voice_audio',
@@ -196,6 +215,16 @@ export class SpringBootAuthAdapter implements AuthRepository {
       formData.append('dateOfBirthIso', input.dateOfBirthIso);
       formData.append('acceptedConsents', JSON.stringify(input.acceptedConsents));
       formData.append('consentVersion', input.consentVersion);
+      if (input.displayName) formData.append('displayName', input.displayName);
+      if (input.gender) formData.append('gender', input.gender);
+      if (input.genderCustom) formData.append('genderCustom', input.genderCustom);
+      if (input.interestedIn) formData.append('interestedIn', input.interestedIn);
+      if (input.location) formData.append('location', input.location);
+      if (input.city) formData.append('city', input.city);
+      if (input.intention) formData.append('intention', input.intention);
+      if (input.interests) {
+        formData.append('interests', JSON.stringify(input.interests));
+      }
 
       const identity = await this.client.request<PrivateIdentityDTO>(
         '/api/v1/auth/onboarding',

@@ -209,12 +209,12 @@ export function ModerationAdminView({ onBack }: ModerationAdminViewProps) {
             type="button"
             onClick={onBack}
             aria-label={t('moderation.backToApp')}
-            className="min-h-[44px] min-w-[44px] -ml-2 inline-flex items-center justify-center rounded-full text-[#2D1619] dark:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]"
+            className="min-h-[44px] min-w-[44px] -ml-2 inline-flex items-center justify-center rounded-full text-[#09090B] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]"
           >
             <ArrowLeft className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
           </button>
           <div className="flex items-center gap-2 min-w-0">
-            <h1 className="text-lg font-semibold text-[#2D1619] dark:text-[#F7ECEE] truncate">
+            <h1 className="text-lg font-semibold text-[#09090B] dark:text-[#FAFAFA] truncate">
               {t('moderation.title')}
             </h1>
             <Badge tone="accent">{t('moderation.roleBadge')}</Badge>
@@ -225,21 +225,21 @@ export function ModerationAdminView({ onBack }: ModerationAdminViewProps) {
           type="button"
           onClick={() => void loadData()}
           aria-label={t('common.refresh')}
-          className="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center rounded-full text-[#75565B] dark:text-[#B89AA0] hover:text-[#2D1619] dark:hover:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]"
+          className="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center rounded-full text-[#71717A] dark:text-[#A1A1AA] hover:text-[#09090B] dark:hover:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]"
         >
           <RefreshCw className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
         </button>
       </div>
 
       {/* Scope Disclosure Notice */}
-      <Card padding="sm" className="bg-[#FFF8F5] dark:bg-[#191012]">
-        <p className="text-xs leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+      <Card padding="sm" className="bg-[#FFFFFF] dark:bg-[#000000]">
+        <p className="text-xs leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
           {t('moderation.scopeNotice')}
         </p>
       </Card>
 
       {/* Segmented Navigation */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-[8px] bg-[#FBF0EC] dark:bg-[#2E1E22] border border-[#EEDCD6] dark:border-[#3B252A]">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-[8px] bg-[#F4F4F5] dark:bg-[#18181B] border border-[#E4E4E7] dark:border-[#262626]">
         {(
           [
             {
@@ -269,10 +269,10 @@ export function ModerationAdminView({ onBack }: ModerationAdminViewProps) {
               aria-pressed={active}
               className={[
                 'min-h-[40px] px-2 rounded-[6px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap tabular-nums truncate',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]',
                 active
-                  ? 'bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A]'
-                  : 'text-[#75565B] dark:text-[#B89AA0] hover:text-[#2D1619] dark:hover:text-[#F7ECEE]',
+                  ? 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626]'
+                  : 'text-[#71717A] dark:text-[#A1A1AA] hover:text-[#09090B] dark:hover:text-[#FAFAFA]',
               ].join(' ')}
             >
               {item.label}
@@ -307,17 +307,17 @@ export function ModerationAdminView({ onBack }: ModerationAdminViewProps) {
             {audits.map((ev) => (
               <Card key={ev.auditId} padding="md" className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+                  <span className="text-xs font-semibold text-[#09090B] dark:text-[#FAFAFA]">
                     {actionLabel(ev.action)}
                   </span>
-                  <span className="text-[11px] text-[#75565B] dark:text-[#B89AA0] tabular-nums">
+                  <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
                     {formatDateTime(ev.timestampIso)}
                   </span>
                 </div>
-                <p className="text-xs text-[#2D1619] dark:text-[#F7ECEE] leading-relaxed">
+                <p className="text-xs text-[#09090B] dark:text-[#FAFAFA] leading-relaxed">
                   {ev.reason}
                 </p>
-                <p className="text-[11px] text-[#75565B] dark:text-[#B89AA0] font-mono truncate">
+                <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] font-mono truncate">
                   {ev.reportId} · {t('moderation.auditActor')}: {ev.actorId} ·{' '}
                   {t('moderation.auditTarget')}: {ev.targetId}
                 </p>
@@ -378,7 +378,7 @@ export function ModerationAdminView({ onBack }: ModerationAdminViewProps) {
                 {/* Report Meta */}
                 <div className="flex flex-col gap-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-[11px] text-[#75565B] dark:text-[#B89AA0] tabular-nums">
+                    <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
                       {report.reportId} · {surfaceLabel(report.targetType)} ·{' '}
                       {formatDateTime(report.submittedAtIso)}
                     </p>
@@ -395,24 +395,24 @@ export function ModerationAdminView({ onBack }: ModerationAdminViewProps) {
                     ) : null}
                   </div>
 
-                  <h2 className="text-sm font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+                  <h2 className="text-sm font-semibold text-[#09090B] dark:text-[#FAFAFA]">
                     {t(`discover.reportReasons.${report.reason}`)}
                   </h2>
 
-                  <div className="grid grid-cols-1 gap-0.5 text-xs text-[#2D1619] dark:text-[#F7ECEE]">
+                  <div className="grid grid-cols-1 gap-0.5 text-xs text-[#09090B] dark:text-[#FAFAFA]">
                     <p>
-                      <span className="text-[#75565B] dark:text-[#B89AA0]">
+                      <span className="text-[#71717A] dark:text-[#A1A1AA]">
                         {t('moderation.reportedAccountLabel')}:{' '}
                       </span>
                       {report.targetLabel}
-                      <span className="text-[#75565B] dark:text-[#B89AA0] font-mono">
+                      <span className="text-[#71717A] dark:text-[#A1A1AA] font-mono">
                         {' '}
                         ({report.targetProfileId})
                       </span>
                     </p>
                     {report.reporterId ? (
                       <p className="truncate">
-                        <span className="text-[#75565B] dark:text-[#B89AA0]">
+                        <span className="text-[#71717A] dark:text-[#A1A1AA]">
                           {t('moderation.reporterIdLabel')}:{' '}
                         </span>
                         <span className="font-mono">{report.reporterId}</span>
@@ -420,7 +420,7 @@ export function ModerationAdminView({ onBack }: ModerationAdminViewProps) {
                     ) : null}
                     {report.sessionId ? (
                       <p className="truncate">
-                        <span className="text-[#75565B] dark:text-[#B89AA0]">
+                        <span className="text-[#71717A] dark:text-[#A1A1AA]">
                           {t('moderation.sessionIdLabel')}:{' '}
                         </span>
                         <span className="font-mono">{report.sessionId}</span>
@@ -437,29 +437,29 @@ export function ModerationAdminView({ onBack }: ModerationAdminViewProps) {
                 </div>
 
                 {/* Reporter Written Context */}
-                <div className="rounded-[8px] border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFF8F5] dark:bg-[#191012] px-3 py-2 flex flex-col gap-0.5">
-                  <span className="text-[11px] font-medium text-[#75565B] dark:text-[#B89AA0]">
+                <div className="rounded-[8px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#000000] px-3 py-2 flex flex-col gap-0.5">
+                  <span className="text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA]">
                     {t('moderation.detailsLabel')}
                   </span>
-                  <p className="text-xs leading-relaxed text-[#2D1619] dark:text-[#F7ECEE]">
+                  <p className="text-xs leading-relaxed text-[#09090B] dark:text-[#FAFAFA]">
                     {report.details || t('moderation.noDetails')}
                   </p>
                 </div>
 
                 {/* Full Retained Message Log */}
-                <div className="rounded-[8px] border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFF8F5] dark:bg-[#191012] px-3 py-2.5 flex flex-col gap-2">
+                <div className="rounded-[8px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#000000] px-3 py-2.5 flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-xs font-semibold text-[#2D1619] dark:text-[#F7ECEE] inline-flex items-center gap-1.5">
+                      <span className="text-xs font-semibold text-[#09090B] dark:text-[#FAFAFA] inline-flex items-center gap-1.5">
                         <MessageSquareWarning
-                          className="w-3.5 h-3.5 text-[#C83E4D] dark:text-[#E05A68] stroke-[1.75]"
+                          className="w-3.5 h-3.5 text-[#DC2636] dark:text-[#E53945] stroke-[1.75]"
                           aria-hidden="true"
                         />
                         {report.targetType === 'ANONYMOUS_SESSION'
                           ? t('moderation.fullThreadHeading')
                           : t('moderation.evidenceHeading')}
                       </span>
-                      <span className="text-[11px] text-[#75565B] dark:text-[#B89AA0] tabular-nums">
+                      <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
                         {t('moderation.evidenceRetention')
                           .replace('{days}', String(report.evidence.retentionDays))
                           .replace(
@@ -474,33 +474,33 @@ export function ModerationAdminView({ onBack }: ModerationAdminViewProps) {
                   </div>
 
                   {threadMessages.length === 0 ? (
-                    <p className="text-xs text-[#75565B] dark:text-[#B89AA0]">
+                    <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
                       {t('moderation.evidenceEmpty')}
                     </p>
                   ) : (
-                    <div className="flex flex-col gap-2 border-t border-[#EEDCD6] dark:border-[#3B252A] pt-2 max-h-72 overflow-y-auto pr-1">
+                    <div className="flex flex-col gap-2 border-t border-[#E4E4E7] dark:border-[#262626] pt-2 max-h-72 overflow-y-auto pr-1">
                       {threadMessages.map((msg, idx) => (
                         <div
                           key={`${msg.messageId ?? report.evidence.evidenceId}_${idx}`}
-                          className="rounded-[6px] border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFFFFF] dark:bg-[#24171A] px-2.5 py-2 text-xs leading-snug"
+                          className="rounded-[6px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#111111] px-2.5 py-2 text-xs leading-snug"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-1.5 mb-0.5">
-                            <span className="font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+                            <span className="font-semibold text-[#09090B] dark:text-[#FAFAFA]">
                               {msg.senderRole === 'REPORTER'
                                 ? t('moderation.roleReporter')
                                 : t('moderation.roleReported')}
                               {msg.senderAlias ? ` (${msg.senderAlias})` : ''}
                             </span>
-                            <span className="text-[11px] text-[#75565B] dark:text-[#B89AA0] tabular-nums">
+                            <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
                               {formatDateTime(msg.sentAtIso)}
                             </span>
                           </div>
                           {msg.senderId ? (
-                            <p className="text-[10px] font-mono text-[#75565B] dark:text-[#B89AA0] mb-1 truncate">
+                            <p className="text-[10px] font-mono text-[#71717A] dark:text-[#A1A1AA] mb-1 truncate">
                               {t('moderation.senderIdPrefix')}: {msg.senderId}
                             </p>
                           ) : null}
-                          <p className="text-[#2D1619] dark:text-[#F7ECEE] whitespace-pre-wrap break-words">
+                          <p className="text-[#09090B] dark:text-[#FAFAFA] whitespace-pre-wrap break-words">
                             {msg.bodyExcerpt}
                           </p>
                         </div>
@@ -511,10 +511,10 @@ export function ModerationAdminView({ onBack }: ModerationAdminViewProps) {
 
                 {/* Action Form (Open) OR Resolution Summary (Resolved) */}
                 {report.status === 'OPEN' ? (
-                  <div className="border-t border-[#EEDCD6] dark:border-[#3B252A] pt-3 flex flex-col gap-2.5">
+                  <div className="border-t border-[#E4E4E7] dark:border-[#262626] pt-3 flex flex-col gap-2.5">
                     <label
                       htmlFor={`mod-reason-${report.reportId}`}
-                      className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]"
+                      className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]"
                     >
                       {t('moderation.actionReasonOptionalLabel')}
                     </label>
@@ -539,7 +539,7 @@ export function ModerationAdminView({ onBack }: ModerationAdminViewProps) {
                         }
                       }}
                       placeholder={t('moderation.actionReasonPlaceholder')}
-                      className="w-full min-h-[44px] px-3 py-2 text-xs rounded-[8px] bg-[#FFFFFF] dark:bg-[#191012] text-[#2D1619] dark:text-[#F7ECEE] placeholder:text-[#75565B] dark:placeholder:text-[#B89AA0] border border-[#EEDCD6] dark:border-[#3B252A] focus:outline-none focus:ring-2 focus:ring-[#C83E4D] dark:focus:ring-[#E05A68]"
+                      className="w-full min-h-[44px] px-3 py-2 text-xs rounded-[8px] bg-[#FFFFFF] dark:bg-[#000000] text-[#09090B] dark:text-[#FAFAFA] placeholder:text-[#71717A] dark:placeholder:text-[#A1A1AA] border border-[#E4E4E7] dark:border-[#262626] focus:outline-none focus:ring-2 focus:ring-[#DC2636] dark:focus:ring-[#E53945]"
                     />
 
                     {actionError ? (
@@ -615,7 +615,7 @@ export function ModerationAdminView({ onBack }: ModerationAdminViewProps) {
                     </div>
                   </div>
                 ) : (
-                  <div className="border-t border-[#EEDCD6] dark:border-[#3B252A] pt-2.5 flex flex-col gap-1 text-xs text-[#75565B] dark:text-[#B89AA0] tabular-nums">
+                  <div className="border-t border-[#E4E4E7] dark:border-[#262626] pt-2.5 flex flex-col gap-1 text-xs text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
                     <span>
                       {report.resolutionAction && report.resolvedAtIso
                         ? t('moderation.resolvedSummary')

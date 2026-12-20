@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronRight, MessageCircle } from 'lucide-react';
-import { MatchDTO, isDomainError } from '../../domain';
+import { MatchDTO, formatLocationLabel, isDomainError } from '../../domain';
 import {
   Avatar,
   Badge,
@@ -188,7 +188,7 @@ export function MatchesTabView({
             <button
               type="button"
               onClick={() => setActiveThreadMatch(match)}
-              className="flex-1 min-w-0 min-h-[56px] px-1.5 py-1 flex items-center gap-3 text-left rounded-[8px] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]"
+              className="flex-1 min-w-0 min-h-[56px] px-1.5 py-1 flex items-center gap-3 text-left rounded-[8px] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]"
             >
               <Avatar
                 src={
@@ -202,7 +202,7 @@ export function MatchesTabView({
               />
               <div className="flex-1 min-w-0 flex flex-col gap-0.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-[#2D1619] dark:text-[#F7ECEE] truncate">
+                  <h3 className="text-sm font-semibold text-[#09090B] dark:text-[#FAFAFA] truncate">
                     {peer.displayName},{' '}
                     <span className="tabular-nums">{peer.age}</span>
                   </h3>
@@ -212,13 +212,13 @@ export function MatchesTabView({
                         {match.unreadCount}
                       </Badge>
                     ) : null}
-                    <span className="text-[11px] tabular-nums text-[#75565B] dark:text-[#B89AA0]">
+                    <span className="text-[11px] tabular-nums text-[#71717A] dark:text-[#A1A1AA]">
                       {displayDate}
                     </span>
                   </div>
                 </div>
-                <p className="text-xs text-[#75565B] dark:text-[#B89AA0] truncate">
-                  {t(`profile.cities.${peer.city}`)} · {sourceLabel}
+                <p className="text-xs text-[#71717A] dark:text-[#A1A1AA] truncate">
+                  {formatLocationLabel(peer, t)} · {sourceLabel}
                   {!peerPhotoVisible
                     ? ` · ${t('matches.peerPhotoHiddenBadge')}`
                     : ''}
@@ -227,15 +227,15 @@ export function MatchesTabView({
                   className={[
                     'text-xs truncate',
                     match.lastMessagePreview
-                      ? 'text-[#2D1619] dark:text-[#F7ECEE] font-medium'
-                      : 'text-[#75565B] dark:text-[#B89AA0]',
+                      ? 'text-[#09090B] dark:text-[#FAFAFA] font-medium'
+                      : 'text-[#71717A] dark:text-[#A1A1AA]',
                   ].join(' ')}
                 >
                   {match.lastMessagePreview ?? t('matches.noMessagesYet')}
                 </p>
               </div>
               <ChevronRight
-                className="w-4 h-4 shrink-0 text-[#75565B] dark:text-[#B89AA0] stroke-[1.75]"
+                className="w-4 h-4 shrink-0 text-[#71717A] dark:text-[#A1A1AA] stroke-[1.75]"
                 aria-hidden="true"
               />
             </button>
@@ -262,7 +262,7 @@ export function MatchesTabView({
         closeLabel={t('common.close')}
       >
         <div className="flex flex-col gap-4">
-          <p className="text-sm leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+          <p className="text-sm leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
             {t('matches.unmatchConfirmBody')}
           </p>
           <div className="grid grid-cols-2 gap-3">

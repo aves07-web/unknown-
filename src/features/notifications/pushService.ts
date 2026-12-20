@@ -61,15 +61,15 @@ export function buildPrivacySafePushPayload(
       case 'NEW_MATCH':
         return {
           eventType,
-          title: 'UNKNOWN',
-          body: 'UNKNOWN-এ নতুন ম্যাচ তৈরি হয়েছে',
+          title: 'আলাপ',
+          body: 'আলাপ-এ নতুন ম্যাচ তৈরি হয়েছে',
           deepLinkTab: 'matches',
           containsPii: false,
         };
       case 'NEW_MESSAGE':
         return {
           eventType,
-          title: 'UNKNOWN',
+          title: 'আলাপ',
           body: 'নতুন বার্তা এসেছে',
           deepLinkTab: 'matches',
           containsPii: false,
@@ -77,7 +77,7 @@ export function buildPrivacySafePushPayload(
       case 'ANONYMOUS_SESSION_READY':
         return {
           eventType,
-          title: 'UNKNOWN',
+          title: 'আলাপ',
           body: 'অজ্ঞাত ম্যাচ প্রস্তুত',
           deepLinkTab: 'anonymous',
           containsPii: false,
@@ -89,15 +89,15 @@ export function buildPrivacySafePushPayload(
     case 'NEW_MATCH':
       return {
         eventType,
-        title: 'UNKNOWN',
-        body: 'New match on UNKNOWN',
+        title: 'Alap',
+        body: 'New match on Alap',
         deepLinkTab: 'matches',
         containsPii: false,
       };
     case 'NEW_MESSAGE':
       return {
         eventType,
-        title: 'UNKNOWN',
+        title: 'Alap',
         body: 'New message',
         deepLinkTab: 'matches',
         containsPii: false,
@@ -105,7 +105,7 @@ export function buildPrivacySafePushPayload(
     case 'ANONYMOUS_SESSION_READY':
       return {
         eventType,
-        title: 'UNKNOWN',
+        title: 'Alap',
         body: 'Anonymous match ready',
         deepLinkTab: 'anonymous',
         containsPii: false,

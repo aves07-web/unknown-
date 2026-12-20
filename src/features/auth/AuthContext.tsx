@@ -7,18 +7,24 @@ import React, {
   useState,
 } from 'react';
 import {
-  ConsentType,
   DeviceSessionDTO,
   PrivateIdentityDTO,
   PublicProfileDTO,
 } from '../../domain';
-import { getAuthRepository } from '../../repositories';
+import { AgeAndConsentInput, getAuthRepository } from '../../repositories';
 
 export type AuthGateStatus =
   | 'LOADING'
   | 'UNAUTHENTICATED'
   | 'ONBOARDING_INCOMPLETE'
   | 'AUTHENTICATED';
+
+export type OnboardingSubmissionInput = Omit<
+  AgeAndConsentInput,
+  'consentVersion'
+> & {
+  consentVersion?: string;
+};
 
 interface AuthContextValue {
   gateStatus: AuthGateStatus;
@@ -28,18 +34,7 @@ interface AuthContextValue {
   signInWithEmail: (email: string, password: string) => Promise<void>;
   createAccountWithEmail: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
-  completeAgeAndConsents: (
-    dateOfBirthIso: string,
-    acceptedConsents: ConsentType[],
-    verification?: {
-      profilePhotoBlob: Blob;
-      profilePhotoMimeType: 'image/webp' | 'image/jpeg';
-      profilePhotoFilename: string;
-      voiceAudioBlob: Blob;
-      voiceAudioFilename: string;
-      expectedLine: string;
-    }
-  ) => Promise<void>;
+  completeAgeAndConsents: (input: OnboardingSubmissionInput) => Promise<void>;
   refreshSessions: () => Promise<void>;
   signOut: () => Promise<void>;
   signOutAllDevices: () => Promise<void>;
@@ -119,23 +114,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [repo, syncDerivedSnapshots]);
 
   const completeAgeAndConsents = useCallback(
-    async (
-      dateOfBirthIso: string,
-      acceptedConsents: ConsentType[],
-      verification?: {
-        profilePhotoBlob: Blob;
-        profilePhotoMimeType: 'image/webp' | 'image/jpeg';
-        profilePhotoFilename: string;
-        voiceAudioBlob: Blob;
-        voiceAudioFilename: string;
-        expectedLine: string;
-      }
-    ) => {
+    async (input: OnboardingSubmissionInput) => {
       const next = await repo.completeAgeAndConsents({
-        dateOfBirthIso,
-        acceptedConsents,
-        consentVersion: '2026.1',
-        ...verification,
+        ...input,
+        consentVersion: input.consentVersion ?? '2026.1',
       });
       setIdentity(next);
       await syncDerivedSnapshots(next);

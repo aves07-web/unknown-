@@ -8,7 +8,7 @@ export enum DataClassification {
 
 export type AppLocale = 'en' | 'bn';
 
-export type GenderIdentity = 'WOMAN' | 'MAN' | 'NON_BINARY';
+export type GenderIdentity = 'WOMAN' | 'MAN' | 'NON_BINARY' | 'CUSTOM';
 
 export type InterestPreference = 'WOMEN' | 'MEN' | 'EVERYONE';
 
@@ -41,6 +41,62 @@ export const BANGLADESH_CITIES: BangladeshCity[] = [
   "Cox's Bazar",
 ];
 
+export const BANGLADESH_DISTRICTS: string[] = [
+  ...BANGLADESH_CITIES,
+  'Savar',
+  'Bogura',
+  'Jashore',
+  'Dinajpur',
+  'Tangail',
+  'Brahmanbaria',
+  'Feni',
+  'Pabna',
+  'Kushtia',
+  'Noakhali',
+  'Faridpur',
+  'Sirajganj',
+  'Satkhira',
+  'Jamalpur',
+  'Kishoreganj',
+  'Narsingdi',
+  'Habiganj',
+  'Moulvibazar',
+  'Rangamati',
+  'Bandarban',
+  'Khagrachhari',
+  'Chandpur',
+  'Manikganj',
+  'Munshiganj',
+];
+
+export function resolveBangladeshCity(location?: string | null): BangladeshCity {
+  const normalized = (location ?? '').trim().toLowerCase();
+  if (!normalized) return 'Dhaka';
+  const exact = BANGLADESH_CITIES.find(
+    (c) => c.toLowerCase() === normalized
+  );
+  if (exact) return exact;
+  if (normalized.includes('chittagong') || normalized.includes('chattogram')) {
+    return 'Chattogram';
+  }
+  if (normalized.includes('savar') || normalized.includes('uttara') || normalized.includes('dhanmondi') || normalized.includes('mirpur') || normalized.includes('gulshan') || normalized.includes('banani')) {
+    return 'Dhaka';
+  }
+  if (normalized.includes('comilla') || normalized.includes('cumilla')) {
+    return 'Cumilla';
+  }
+  if (normalized.includes('barisal') || normalized.includes('barishal')) {
+    return 'Barishal';
+  }
+  if (normalized.includes('jessore')) {
+    return 'Khulna';
+  }
+  if (normalized.includes('cox')) {
+    return "Cox's Bazar";
+  }
+  return 'Dhaka';
+}
+
 export const INTEREST_CATALOG = [
   'books',
   'tea_coffee',
@@ -57,6 +113,44 @@ export const INTEREST_CATALOG = [
 ] as const;
 
 export type InterestTag = (typeof INTEREST_CATALOG)[number];
+
+export function isPresetInterestTag(tag: string): tag is InterestTag {
+  return (INTEREST_CATALOG as readonly string[]).includes(tag);
+}
+
+export function formatInterestLabel(
+  tag: string,
+  t: (key: string) => string
+): string {
+  if (isPresetInterestTag(tag)) {
+    return t(`profile.interestTags.${tag}`);
+  }
+  return tag;
+}
+
+export function formatLocationLabel(
+  profile: { city: BangladeshCity; location?: string },
+  t: (key: string) => string
+): string {
+  const customLoc = profile.location?.trim();
+  if (customLoc) {
+    const matched = BANGLADESH_CITIES.find(
+      (c) => c.toLowerCase() === customLoc.toLowerCase()
+    );
+    return matched ? t(`profile.cities.${matched}`) : customLoc;
+  }
+  return t(`profile.cities.${profile.city}`);
+}
+
+export function formatGenderLabel(
+  profile: { gender: GenderIdentity; genderCustom?: string },
+  t: (key: string) => string
+): string {
+  if (profile.gender === 'CUSTOM' && profile.genderCustom?.trim()) {
+    return profile.genderCustom.trim();
+  }
+  return t(`profile.genderOptions.${profile.gender}`);
+}
 
 export type RelationshipIntention =
   | 'SERIOUS'
@@ -142,9 +236,11 @@ export interface PrivateIdentityDTO {
   email: string | null;
   phone: string | null;
   dateOfBirth: string | null;
+  birthdate?: string | null;
   accountStatus: AccountStatus;
   is18PlusVerified: boolean;
   onboardingCompleted: boolean;
+  onboardingComplete?: boolean;
   consentTimestamps: Partial<Record<ConsentType, string>>;
   consents: ConsentRecord[];
   ageAssurance: AgeAssuranceHookDTO;
@@ -186,9 +282,11 @@ export interface PublicProfileDTO {
   displayName: string;
   age: number;
   gender: GenderIdentity;
+  genderCustom?: string;
   interestedIn: InterestPreference;
   intention?: RelationshipIntention;
   city: BangladeshCity;
+  location?: string;
   area?: string;
   bio: string;
   interests: string[];
@@ -216,9 +314,11 @@ export interface DiscoveryPreferencesDTO {
 export interface UpsertProfileInput {
   displayName: string;
   gender: GenderIdentity;
+  genderCustom?: string;
   interestedIn: InterestPreference;
   intention?: RelationshipIntention;
   city: BangladeshCity;
+  location?: string;
   area?: string;
   bio: string;
   interests: string[];

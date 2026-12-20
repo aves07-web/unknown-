@@ -311,28 +311,28 @@ export function AnonymousTabView({
         <Card padding="lg" className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-full bg-[#FCE4E6] dark:bg-[#3D1F25] text-[#C83E4D] dark:text-[#E05A68] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-[#FCE4E6] dark:bg-[#3D1F25] text-[#DC2636] dark:text-[#E53945] flex items-center justify-center shrink-0">
                 <Clock className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs text-[#75565B] dark:text-[#B89AA0]">
+                <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
                   {t('anonymous.waitingElapsed')}{' '}
-                  <span className="tabular-nums font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+                  <span className="tabular-nums font-medium text-[#09090B] dark:text-[#FAFAFA]">
                     {formatElapsed(elapsedSeconds)}
                   </span>
                 </p>
-                <h2 className="text-base font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+                <h2 className="text-base font-semibold text-[#09090B] dark:text-[#FAFAFA]">
                   {t('anonymous.waitingTitle')}
                 </h2>
               </div>
             </div>
           </div>
 
-          <p className="text-sm leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+          <p className="text-sm leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
             {t('anonymous.waitingBody')}
           </p>
 
-          <p className="text-xs text-[#75565B] dark:text-[#B89AA0] tabular-nums">
+          <p className="text-xs text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
             {t('anonymous.waitingCriteria')}:{' '}
             {t(`profile.lookingForOptions.${queueTicket.preferences.interestedIn}`)}{' '}
             · {queueTicket.preferences.minAge}–{queueTicket.preferences.maxAge} ·{' '}
@@ -369,7 +369,7 @@ export function AnonymousTabView({
           </div>
         </Card>
 
-        <p className="text-xs leading-relaxed text-center text-[#75565B] dark:text-[#B89AA0] px-2">
+        <p className="text-xs leading-relaxed text-center text-[#71717A] dark:text-[#A1A1AA] px-2">
           {t('anonymous.privacyReminder')}
         </p>
       </div>
@@ -381,21 +381,21 @@ export function AnonymousTabView({
       <Card padding="lg" className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <p className="text-xs text-[#75565B] dark:text-[#B89AA0]">
+            <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
               {t('anonymous.textOnlyBadge')}
             </p>
-            <h2 className="text-base font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+            <h2 className="text-base font-semibold text-[#09090B] dark:text-[#FAFAFA]">
               {t('anonymous.emptyTitle')}
             </h2>
           </div>
-          <div className="w-9 h-9 rounded-full bg-[#FCE4E6] dark:bg-[#3D1F25] text-[#C83E4D] dark:text-[#E05A68] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-full bg-[#FCE4E6] dark:bg-[#3D1F25] text-[#DC2636] dark:text-[#E53945] flex items-center justify-center shrink-0">
             <ShieldCheck
               className="w-4 h-4 stroke-[1.75]"
               aria-hidden="true"
             />
           </div>
         </div>
-        <p className="text-sm leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+        <p className="text-sm leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
           {t('anonymous.emptyBody')}
         </p>
       </Card>
@@ -418,13 +418,13 @@ export function AnonymousTabView({
       ) : null}
 
       <Card padding="lg" className="flex flex-col gap-4">
-        <h3 className="text-sm font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+        <h3 className="text-sm font-semibold text-[#09090B] dark:text-[#FAFAFA]">
           {t('anonymous.setupPrefsHeading')}
         </h3>
 
         {/* Gender Preference */}
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+          <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
             {t('profile.lookingForLabel')}
           </span>
           <div className="grid grid-cols-3 gap-2">
@@ -439,10 +439,10 @@ export function AnonymousTabView({
                       setPrefs((prev) => ({ ...prev, interestedIn: opt }))
                     }
                     className={[
-                      'min-h-[44px] px-2.5 text-xs font-medium rounded-[8px] border transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]',
+                      'min-h-[44px] px-2.5 text-xs font-medium rounded-[8px] border transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]',
                       selected
-                        ? 'bg-[#C83E4D] text-[#FFFFFF] border-[#C83E4D] dark:bg-[#E05A68] dark:text-[#191012] dark:border-[#E05A68]'
-                        : 'bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border-[#EEDCD6] dark:border-[#3B252A]',
+                        ? 'bg-[#DC2636] text-[#FFFFFF] border-[#DC2636] dark:bg-[#E53945] dark:text-[#000000] dark:border-[#E53945]'
+                        : 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border-[#E4E4E7] dark:border-[#262626]',
                     ].join(' ')}
                   >
                     {t(`profile.lookingForOptions.${opt}`)}
@@ -477,7 +477,7 @@ export function AnonymousTabView({
 
         {/* Language Preference */}
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+          <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
             {t('anonymous.languagePrefLabel')}
           </span>
           <div className="grid grid-cols-3 gap-2">
@@ -497,10 +497,10 @@ export function AnonymousTabView({
                     setPrefs((prev) => ({ ...prev, language: opt.value }))
                   }
                   className={[
-                    'min-h-[44px] px-2 text-xs font-medium rounded-[8px] border transition-colors whitespace-nowrap truncate cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]',
+                    'min-h-[44px] px-2 text-xs font-medium rounded-[8px] border transition-colors whitespace-nowrap truncate cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]',
                     selected
-                      ? 'bg-[#C83E4D] text-[#FFFFFF] border-[#C83E4D] dark:bg-[#E05A68] dark:text-[#191012] dark:border-[#E05A68]'
-                      : 'bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border-[#EEDCD6] dark:border-[#3B252A]',
+                      ? 'bg-[#DC2636] text-[#FFFFFF] border-[#DC2636] dark:bg-[#E53945] dark:text-[#000000] dark:border-[#E53945]'
+                      : 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border-[#E4E4E7] dark:border-[#262626]',
                   ].join(' ')}
                 >
                   {opt.label}

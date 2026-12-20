@@ -121,16 +121,16 @@ export function VoiceCallOverlay() {
       {callNotice && !activeCall && !incomingCall ? (
         <div
           role="status"
-          className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-[416px] rounded-[12px] bg-[#FFFFFF] dark:bg-[#24171A] border border-[#EEDCD6] dark:border-[#3B252A] px-3.5 py-2.5 flex items-center justify-between gap-2"
+          className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-[416px] rounded-[12px] bg-[#FFFFFF] dark:bg-[#111111] border border-[#E4E4E7] dark:border-[#262626] px-3.5 py-2.5 flex items-center justify-between gap-2"
         >
-          <p className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+          <p className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
             {callNotice}
           </p>
           <button
             type="button"
             onClick={clearCallNotice}
             aria-label={t('common.close')}
-            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-[#75565B] dark:text-[#B89AA0] hover:text-[#2D1619] dark:hover:text-[#F7ECEE] cursor-pointer"
+            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-[#71717A] dark:text-[#A1A1AA] hover:text-[#09090B] dark:hover:text-[#FAFAFA] cursor-pointer"
           >
             <X className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
           </button>
@@ -146,25 +146,25 @@ export function VoiceCallOverlay() {
         >
           <Card
             padding="md"
-            className="w-full max-w-[416px] pointer-events-auto bg-[#FFFFFF] dark:bg-[#24171A] border border-[#C83E4D] dark:border-[#E05A68] flex flex-col gap-3"
+            className="w-full max-w-[416px] pointer-events-auto bg-[#FFFFFF] dark:bg-[#111111] border border-[#DC2636] dark:border-[#E53945] flex flex-col gap-3"
           >
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-full bg-[#FCE4E6] dark:bg-[#3D1F25] text-[#C83E4D] dark:text-[#E05A68] flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-full bg-[#FCE4E6] dark:bg-[#3D1F25] text-[#DC2636] dark:text-[#E53945] flex items-center justify-center shrink-0">
                 <PhoneIncoming
                   className="w-5 h-5 stroke-[1.75]"
                   aria-hidden="true"
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-medium text-[#C83E4D] dark:text-[#E05A68]">
+                <p className="text-[11px] font-medium text-[#DC2636] dark:text-[#E53945]">
                   {incomingCall.scope === 'ANONYMOUS_SESSION'
                     ? t('voice.scopeAnonymous')
                     : t('voice.scopeMatch')}
                 </p>
-                <p className="text-base font-semibold text-[#2D1619] dark:text-[#F7ECEE] truncate">
+                <p className="text-base font-semibold text-[#09090B] dark:text-[#FAFAFA] truncate">
                   {incomingCall.peerLabel || t('voice.memberFallback')}
                 </p>
-                <p className="text-[11px] text-[#75565B] dark:text-[#B89AA0]">
+                <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
                   {t('voice.incomingPrivacyNote')}
                 </p>
               </div>
@@ -198,18 +198,18 @@ export function VoiceCallOverlay() {
           role="dialog"
           aria-modal="true"
           aria-label={t('voice.activeCallLabel')}
-          className="fixed inset-0 z-50 bg-[#FFF8F5] dark:bg-[#191012] flex justify-center"
+          className="fixed inset-0 z-50 bg-[#FFFFFF] dark:bg-[#000000] flex justify-center"
         >
           <div className="w-full max-w-[440px] h-full flex flex-col justify-between px-5 pt-6 pb-8 safe-top safe-bottom safe-x">
             {/* Top Bar: Privacy Scope + Instant Report / Block */}
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-xs font-medium text-[#75565B] dark:text-[#B89AA0] truncate">
+                <p className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA] truncate">
                   {activeCall.scope === 'ANONYMOUS_SESSION'
                     ? t('voice.scopeAnonymous')
                     : t('voice.scopeMatch')}
                 </p>
-                <p className="text-[11px] text-[#75565B] dark:text-[#B89AA0]">
+                <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
                   {t('voice.p2pNoRecordNote')}
                 </p>
               </div>
@@ -222,7 +222,7 @@ export function VoiceCallOverlay() {
                     setSafetySheet('report');
                   }}
                   aria-label={t('discover.reportAction')}
-                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFFFFF] dark:bg-[#24171A] text-[#9B1C2E] dark:text-[#F06475] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#111111] text-[#9B1C2E] dark:text-[#F06475] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] cursor-pointer"
                 >
                   <ShieldAlert className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
                 </button>
@@ -249,24 +249,24 @@ export function VoiceCallOverlay() {
               />
 
               <div className="flex flex-col gap-1">
-                <h2 className="text-xl font-semibold text-[#2D1619] dark:text-[#F7ECEE] text-balance">
+                <h2 className="text-xl font-semibold text-[#09090B] dark:text-[#FAFAFA] text-balance">
                   {peerLabel}
                 </h2>
 
                 {activeCall.status === 'RINGING' ? (
-                  <p className="text-sm text-[#75565B] dark:text-[#B89AA0]">
+                  <p className="text-sm text-[#71717A] dark:text-[#A1A1AA]">
                     {t('voice.statusRinging')}
                   </p>
                 ) : (
                   <div className="flex flex-col items-center gap-1">
-                    <p className="text-2xl font-semibold tabular-nums tracking-tight text-[#2D1619] dark:text-[#F7ECEE]">
+                    <p className="text-2xl font-semibold tabular-nums tracking-tight text-[#09090B] dark:text-[#FAFAFA]">
                       {formatDuration(elapsedSeconds)}
-                      <span className="text-sm font-normal text-[#75565B] dark:text-[#B89AA0]">
+                      <span className="text-sm font-normal text-[#71717A] dark:text-[#A1A1AA]">
                         {' '}
                         / {formatDuration(activeCall.maxDurationSeconds)}
                       </span>
                     </p>
-                    <p className="text-xs text-[#75565B] dark:text-[#B89AA0]">
+                    <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
                       {t('voice.statusConnectedP2P')}
                     </p>
                   </div>
@@ -288,7 +288,7 @@ export function VoiceCallOverlay() {
               {/* Preview-only Outgoing Call QA Helpers (mock mode only) */}
               {isMockMode && activeCall.status === 'RINGING' ? (
                 <Card padding="sm" className="w-full flex flex-col gap-2 mt-2">
-                  <span className="text-[11px] font-medium text-[#75565B] dark:text-[#B89AA0]">
+                  <span className="text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA]">
                     {t('voice.previewQaLabel')}
                   </span>
                   <div className="flex flex-wrap justify-center gap-1.5">
@@ -327,10 +327,10 @@ export function VoiceCallOverlay() {
                   aria-pressed={muted}
                   aria-label={muted ? t('voice.unmuteLabel') : t('voice.muteLabel')}
                   className={[
-                    'w-14 h-14 rounded-full inline-flex items-center justify-center border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]',
+                    'w-14 h-14 rounded-full inline-flex items-center justify-center border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]',
                     muted
-                      ? 'bg-[#2D1619] dark:bg-[#F7ECEE] text-[#FFF8F5] dark:text-[#191012] border-[#2D1619] dark:border-[#F7ECEE]'
-                      : 'bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border-[#EEDCD6] dark:border-[#3B252A]',
+                      ? 'bg-[#09090B] dark:bg-[#FAFAFA] text-[#FFFFFF] dark:text-[#000000] border-[#09090B] dark:border-[#FAFAFA]'
+                      : 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border-[#E4E4E7] dark:border-[#262626]',
                   ].join(' ')}
                 >
                   {muted ? (
@@ -339,7 +339,7 @@ export function VoiceCallOverlay() {
                     <Mic className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
                   )}
                 </button>
-                <span className="text-[11px] text-[#75565B] dark:text-[#B89AA0]">
+                <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
                   {muted ? t('voice.mutedText') : t('voice.muteLabel')}
                 </span>
               </div>
@@ -349,11 +349,11 @@ export function VoiceCallOverlay() {
                   type="button"
                   onClick={() => void endActiveCall()}
                   aria-label={t('voice.endCallLabel')}
-                  className="w-16 h-16 rounded-full inline-flex items-center justify-center bg-[#9B1C2E] hover:bg-[#7D1524] text-[#FFFFFF] dark:bg-[#F06475] dark:hover:bg-[#DF5163] dark:text-[#191012] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B1C2E] dark:focus-visible:ring-[#F06475]"
+                  className="w-16 h-16 rounded-full inline-flex items-center justify-center bg-[#9B1C2E] hover:bg-[#7D1524] text-[#FFFFFF] dark:bg-[#F06475] dark:hover:bg-[#DF5163] dark:text-[#000000] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9B1C2E] dark:focus-visible:ring-[#F06475]"
                 >
                   <PhoneOff className="w-6 h-6 stroke-[1.75]" aria-hidden="true" />
                 </button>
-                <span className="text-[11px] text-[#75565B] dark:text-[#B89AA0]">
+                <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
                   {t('voice.endCallLabel')}
                 </span>
               </div>
@@ -365,10 +365,10 @@ export function VoiceCallOverlay() {
                   aria-pressed={speakerOn}
                   aria-label={t('voice.speakerLabel')}
                   className={[
-                    'w-14 h-14 rounded-full inline-flex items-center justify-center border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]',
+                    'w-14 h-14 rounded-full inline-flex items-center justify-center border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]',
                     !speakerOn
-                      ? 'bg-[#FFFFFF] dark:bg-[#24171A] text-[#75565B] dark:text-[#B89AA0] border-[#EEDCD6] dark:border-[#3B252A]'
-                      : 'bg-[#FCE4E6] dark:bg-[#3D1F25] text-[#C83E4D] dark:text-[#E05A68] border-[#F2C6CA] dark:border-[#593038]',
+                      ? 'bg-[#FFFFFF] dark:bg-[#111111] text-[#71717A] dark:text-[#A1A1AA] border-[#E4E4E7] dark:border-[#262626]'
+                      : 'bg-[#FCE4E6] dark:bg-[#3D1F25] text-[#DC2636] dark:text-[#E53945] border-[#F2C6CA] dark:border-[#593038]',
                   ].join(' ')}
                 >
                   {speakerOn ? (
@@ -377,7 +377,7 @@ export function VoiceCallOverlay() {
                     <VolumeX className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
                   )}
                 </button>
-                <span className="text-[11px] text-[#75565B] dark:text-[#B89AA0]">
+                <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
                   {t('voice.speakerLabel')}
                 </span>
               </div>
@@ -392,7 +392,7 @@ export function VoiceCallOverlay() {
             closeLabel={t('common.close')}
           >
             <div className="flex flex-col gap-4">
-              <p className="text-sm leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+              <p className="text-sm leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                 {t('voice.inCallBlockConfirmBody')}
               </p>
               {safetyError ? (
@@ -436,7 +436,7 @@ export function VoiceCallOverlay() {
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="voice-report-reason"
-                    className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]"
+                    className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]"
                   >
                     {t('discover.reportReasonLabel')}
                   </label>
@@ -447,7 +447,7 @@ export function VoiceCallOverlay() {
                       setReportReason(e.target.value as SafetyReportReason)
                     }
                     disabled={safetyBusy}
-                    className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A] focus:border-[#C83E4D] dark:focus:border-[#E05A68] focus:outline-none"
+                    className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626] focus:border-[#DC2636] dark:focus:border-[#E53945] focus:outline-none"
                   >
                     {REPORT_REASONS.map((r) => (
                       <option key={r} value={r}>
@@ -460,7 +460,7 @@ export function VoiceCallOverlay() {
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="voice-report-details"
-                    className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]"
+                    className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]"
                   >
                     {t('discover.reportDetailsLabel')}
                   </label>
@@ -472,7 +472,7 @@ export function VoiceCallOverlay() {
                     onChange={(e) => setReportDetails(e.target.value)}
                     placeholder={t('discover.reportDetailsPlaceholder')}
                     disabled={safetyBusy}
-                    className="w-full px-3 py-2 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] placeholder:text-[#75565B] dark:placeholder:text-[#B89AA0] border border-[#EEDCD6] dark:border-[#3B252A] focus:border-[#C83E4D] dark:focus:border-[#E05A68] focus:outline-none resize-none"
+                    className="w-full px-3 py-2 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] placeholder:text-[#71717A] dark:placeholder:text-[#A1A1AA] border border-[#E4E4E7] dark:border-[#262626] focus:border-[#DC2636] dark:focus:border-[#E53945] focus:outline-none resize-none"
                   />
                 </div>
 
@@ -482,7 +482,7 @@ export function VoiceCallOverlay() {
                   </p>
                 ) : null}
 
-                <p className="text-[11px] leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+                <p className="text-[11px] leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                   {t('voice.noCallAudioRecordedNote')}
                 </p>
 
@@ -512,7 +512,7 @@ export function VoiceCallOverlay() {
         closeLabel={t('common.close')}
       >
         <div className="flex flex-col gap-4">
-          <p className="text-sm leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+          <p className="text-sm leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
             {t('voice.quotaReachedBody')
               .replace('{used}', String(quota?.usedTodayCalls ?? freePolicy.dailyLimitCalls))
               .replace('{limit}', String(quota?.dailyLimitCalls ?? freePolicy.dailyLimitCalls))}
@@ -520,26 +520,26 @@ export function VoiceCallOverlay() {
 
           <Card padding="md" className="flex flex-col gap-2.5 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#75565B] dark:text-[#B89AA0]">
+              <span className="text-[#71717A] dark:text-[#A1A1AA]">
                 {t('voice.currentTierLabel')}
               </span>
-              <span className="font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+              <span className="font-semibold text-[#09090B] dark:text-[#FAFAFA]">
                 {quota?.tier === 'PREMIUM' ? t('voice.tierPremium') : t('voice.tierFree')}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#75565B] dark:text-[#B89AA0]">
+              <span className="text-[#71717A] dark:text-[#A1A1AA]">
                 {t('voice.callsTodayLabel')}
               </span>
-              <span className="font-semibold text-[#2D1619] dark:text-[#F7ECEE] tabular-nums">
+              <span className="font-semibold text-[#09090B] dark:text-[#FAFAFA] tabular-nums">
                 {quota?.usedTodayCalls ?? 0} / {quota?.dailyLimitCalls ?? freePolicy.dailyLimitCalls}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#75565B] dark:text-[#B89AA0]">
+              <span className="text-[#71717A] dark:text-[#A1A1AA]">
                 {t('voice.resetsAtLabel')}
               </span>
-              <span className="font-medium text-[#2D1619] dark:text-[#F7ECEE] tabular-nums">
+              <span className="font-medium text-[#09090B] dark:text-[#FAFAFA] tabular-nums">
                 {quota
                   ? new Date(quota.resetsAtIso).toLocaleTimeString(
                       locale === 'bn' ? 'bn-BD' : 'en-US',
@@ -550,25 +550,25 @@ export function VoiceCallOverlay() {
             </div>
           </Card>
 
-          <Card padding="md" className="flex flex-col gap-2 bg-[#FFF8F5] dark:bg-[#191012]">
-            <h3 className="text-xs font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+          <Card padding="md" className="flex flex-col gap-2 bg-[#FFFFFF] dark:bg-[#000000]">
+            <h3 className="text-xs font-semibold text-[#09090B] dark:text-[#FAFAFA]">
               {t('voice.tierComparisonHeading')}
             </h3>
             <div className="flex items-center justify-between text-xs">
-              <span className="text-[#75565B] dark:text-[#B89AA0]">
+              <span className="text-[#71717A] dark:text-[#A1A1AA]">
                 {t('voice.tierFree')}
               </span>
-              <span className="text-[#2D1619] dark:text-[#F7ECEE] tabular-nums">
+              <span className="text-[#09090B] dark:text-[#FAFAFA] tabular-nums">
                 {t('voice.tierAllowanceFormat')
                   .replace('{calls}', String(freePolicy.dailyLimitCalls))
                   .replace('{mins}', String(Math.round(freePolicy.maxCallDurationSeconds / 60)))}
               </span>
             </div>
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-[#C83E4D] dark:text-[#E05A68]">
+              <span className="font-medium text-[#DC2636] dark:text-[#E53945]">
                 {t('voice.tierPremium')}
               </span>
-              <span className="font-medium text-[#2D1619] dark:text-[#F7ECEE] tabular-nums">
+              <span className="font-medium text-[#09090B] dark:text-[#FAFAFA] tabular-nums">
                 {t('voice.tierAllowanceFormat')
                   .replace('{calls}', String(premiumPolicy.dailyLimitCalls))
                   .replace('{mins}', String(Math.round(premiumPolicy.maxCallDurationSeconds / 60)))}

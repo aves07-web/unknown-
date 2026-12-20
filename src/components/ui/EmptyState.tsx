@@ -21,20 +21,20 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <Card padding="lg" className="text-center flex flex-col items-center gap-4">
-      <div className="w-12 h-12 rounded-full bg-[#FFF8F5] dark:bg-[#191012] border border-[#EEDCD6] dark:border-[#3B252A] flex items-center justify-center text-[#75565B] dark:text-[#B89AA0]">
+      <div className="w-12 h-12 rounded-full bg-[#FFFFFF] dark:bg-[#000000] border border-[#E4E4E7] dark:border-[#262626] flex items-center justify-center text-[#71717A] dark:text-[#A1A1AA]">
         {icon}
       </div>
 
       <div className="flex flex-col gap-1.5 max-w-[300px]">
         {metaLine ? (
-          <p className="text-xs font-medium text-[#C83E4D] dark:text-[#E05A68] tabular-nums">
+          <p className="text-xs font-medium text-[#DC2636] dark:text-[#E53945] tabular-nums">
             {metaLine}
           </p>
         ) : null}
-        <h2 className="text-base font-semibold text-[#2D1619] dark:text-[#F7ECEE] text-balance">
+        <h2 className="text-base font-semibold text-[#09090B] dark:text-[#FAFAFA] text-balance">
           {title}
         </h2>
-        <p className="text-sm leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+        <p className="text-sm leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
           {body}
         </p>
       </div>

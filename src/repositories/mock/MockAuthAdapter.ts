@@ -3,14 +3,18 @@ import {
   ConsentRecord,
   ConsentType,
   DeviceSessionDTO,
+  DiscoveryPreferencesDTO,
   DomainError,
   DomainErrorCode,
   MAX_COMPRESSED_PHOTO_BYTES,
   PrivacySettingsDTO,
   PrivateIdentityDTO,
   PublicProfileDTO,
+  resolveBangladeshCity,
+  sanitizeInterestsList,
   validateEmail,
   validatePassword,
+  validatePseudonym,
 } from '../../domain';
 import {
   AgeAndConsentInput,
@@ -21,6 +25,7 @@ import {
 
 const PRIVATE_STORE_KEY = 'unknown_mock_private_identities_v1';
 const PUBLIC_STORE_KEY = 'unknown_mock_public_profiles_v1';
+const PREFS_STORE_KEY = 'unknown_mock_discovery_prefs_v1';
 const CURRENT_SESSION_KEY = 'unknown_mock_current_session_v1';
 
 const REQUIRED_CONSENTS: ConsentType[] = [
@@ -522,6 +527,16 @@ export class MockAuthAdapter implements AuthRepository {
       }
     }
 
+    if (input.coverPhotoBlob) {
+      if (input.coverPhotoBlob.size >= MAX_COMPRESSED_PHOTO_BYTES) {
+        throw new DomainError(
+          DomainErrorCode.VALIDATION_ERROR,
+          'Cover photo must be strictly under 500 KB.',
+          { field: 'photo' }
+        );
+      }
+    }
+
     if (input.voiceAudioBlob && input.voiceAudioBlob.size <= 0) {
       throw new DomainError(
         DomainErrorCode.VALIDATION_ERROR,
@@ -530,9 +545,25 @@ export class MockAuthAdapter implements AuthRepository {
       );
     }
 
-    const avatarDataUrl = input.profilePhotoBlob
-      ? await blobToDataUrl(input.profilePhotoBlob)
-      : undefined;
+    const displayName = input.displayName?.trim()
+      ? validatePseudonym(input.displayName)
+      : 'New Member';
+    const gender = input.gender ?? 'NON_BINARY';
+    const genderCustom =
+      gender === 'CUSTOM' ? input.genderCustom?.trim() || undefined : undefined;
+    const interestedIn = input.interestedIn ?? 'EVERYONE';
+    const location = input.location?.trim() || input.city || 'Dhaka';
+    const city = input.city ?? resolveBangladeshCity(location);
+    const interests = sanitizeInterestsList(input.interests ?? []);
+
+    const [avatarDataUrl, coverDataUrl] = await Promise.all([
+      input.profilePhotoBlob
+        ? blobToDataUrl(input.profilePhotoBlob)
+        : Promise.resolve(undefined),
+      input.coverPhotoBlob
+        ? blobToDataUrl(input.coverPhotoBlob)
+        : Promise.resolve(undefined),
+    ]);
 
     const now = new Date().toISOString();
     const consentTimestamps: Partial<Record<ConsentType, string>> = {
@@ -555,9 +586,11 @@ export class MockAuthAdapter implements AuthRepository {
       ...resolved.record.identity,
       publicProfileId,
       dateOfBirth: input.dateOfBirthIso,
+      birthdate: input.dateOfBirthIso,
       accountStatus: 'ACTIVE',
       is18PlusVerified: true,
       onboardingCompleted: true,
+      onboardingComplete: true,
       consentTimestamps,
       consents,
       ageAssurance: {
@@ -595,9 +628,26 @@ export class MockAuthAdapter implements AuthRepository {
     publicProfiles[publicProfileId] = existingPublic
       ? {
           ...existingPublic,
+          displayName: input.displayName?.trim()
+            ? displayName
+            : existingPublic.displayName,
           age: computedAge,
+          gender: input.gender ?? existingPublic.gender,
+          genderCustom:
+            input.gender !== undefined
+              ? genderCustom
+              : existingPublic.genderCustom,
+          interestedIn: input.interestedIn ?? existingPublic.interestedIn,
+          intention: input.intention ?? existingPublic.intention,
+          city,
+          location,
+          interests:
+            input.interests !== undefined
+              ? interests
+              : existingPublic.interests,
           isVerified18Plus: true,
           avatarUrl: avatarDataUrl ?? existingPublic.avatarUrl,
+          coverPhotoUrl: coverDataUrl ?? existingPublic.coverPhotoUrl,
           galleryPhotos:
             initialApprovedPhoto.length > 0
               ? initialApprovedPhoto
@@ -612,14 +662,18 @@ export class MockAuthAdapter implements AuthRepository {
         }
       : {
           profileId: publicProfileId,
-          displayName: 'New Member',
+          displayName,
           age: computedAge,
-          gender: 'NON_BINARY',
-          interestedIn: 'EVERYONE',
-          city: 'Dhaka',
+          gender,
+          genderCustom,
+          interestedIn,
+          intention: input.intention,
+          city,
+          location,
           bio: '',
-          interests: [],
+          interests,
           prompts: [],
+          coverPhotoUrl: coverDataUrl,
           avatarUrl: avatarDataUrl,
           galleryPhotos: initialApprovedPhoto,
           photos: initialApprovedPhoto,
@@ -630,6 +684,26 @@ export class MockAuthAdapter implements AuthRepository {
           lastActiveBucket: 'RECENT',
         };
     writePublicProfiles(publicProfiles);
+
+    try {
+      const rawPrefs = window.localStorage.getItem(PREFS_STORE_KEY);
+      const prefsMap = rawPrefs
+        ? (JSON.parse(rawPrefs) as Record<string, DiscoveryPreferencesDTO>)
+        : {};
+      prefsMap[updatedIdentity.uid] = {
+        ...(prefsMap[updatedIdentity.uid] ?? {
+          minAge: 18,
+          maxAge: 35,
+          anonymousQueueEnabled: true,
+          intentionFilter: 'ALL',
+        }),
+        interestedIn,
+        cities: [city],
+      };
+      window.localStorage.setItem(PREFS_STORE_KEY, JSON.stringify(prefsMap));
+    } catch {
+      // Non-fatal preference initialization fallback
+    }
 
     this.emit(updatedIdentity);
     return updatedIdentity;

@@ -332,32 +332,32 @@ export function SettingsSheet({
         <div className="flex flex-col gap-5">
           {identity ? (
             <section className="flex flex-col gap-2">
-              <h3 className="text-xs font-semibold text-[#75565B] dark:text-[#B89AA0]">
+              <h3 className="text-xs font-semibold text-[#71717A] dark:text-[#A1A1AA]">
                 {t('settings.accountSection')}
               </h3>
               <Card padding="md" className="flex flex-col gap-3">
                 <div className="flex flex-col gap-2 text-xs">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-[#75565B] dark:text-[#B89AA0]">
+                    <span className="text-[#71717A] dark:text-[#A1A1AA]">
                       {t('settings.signedInAs')}
                     </span>
-                    <span className="font-medium text-[#2D1619] dark:text-[#F7ECEE] truncate max-w-[210px]">
+                    <span className="font-medium text-[#09090B] dark:text-[#FAFAFA] truncate max-w-[210px]">
                       {identity.email ?? '—'}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-[#75565B] dark:text-[#B89AA0]">
+                    <span className="text-[#71717A] dark:text-[#A1A1AA]">
                       {t('settings.privateUidLabel')}
                     </span>
-                    <span className="font-mono text-[#2D1619] dark:text-[#F7ECEE] truncate max-w-[200px]">
+                    <span className="font-mono text-[#09090B] dark:text-[#FAFAFA] truncate max-w-[200px]">
                       {identity.uid}
                     </span>
                   </div>
 
                   {identity.is18PlusVerified ? (
                     <div className="flex items-center justify-between gap-3 pt-1">
-                      <span className="text-[#75565B] dark:text-[#B89AA0]">
+                      <span className="text-[#71717A] dark:text-[#A1A1AA]">
                         {t('common.verified18')}
                       </span>
                       <Badge tone="success">{t('settings.consentRecorded')}</Badge>
@@ -365,13 +365,13 @@ export function SettingsSheet({
                   ) : null}
                 </div>
 
-                <div className="border-t border-[#EEDCD6] dark:border-[#3B252A] pt-3 flex flex-col gap-2">
-                  <span className="text-xs font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+                <div className="border-t border-[#E4E4E7] dark:border-[#262626] pt-3 flex flex-col gap-2">
+                  <span className="text-xs font-semibold text-[#09090B] dark:text-[#FAFAFA]">
                     {t('settings.sessionsHeading')}
                   </span>
 
                   {activeSessions.length === 0 ? (
-                    <p className="text-xs text-[#75565B] dark:text-[#B89AA0]">
+                    <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
                       {t('settings.noSessions')}
                     </p>
                   ) : (
@@ -379,13 +379,13 @@ export function SettingsSheet({
                       {activeSessions.map((session) => (
                         <div
                           key={session.sessionId}
-                          className="flex items-center justify-between gap-2 rounded-[8px] border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFF8F5] dark:bg-[#191012] px-3 py-2"
+                          className="flex items-center justify-between gap-2 rounded-[8px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#000000] px-3 py-2"
                         >
                           <div className="min-w-0 flex flex-col">
-                            <span className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE] truncate">
+                            <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA] truncate">
                               {session.deviceLabel}
                             </span>
-                            <span className="text-[11px] text-[#75565B] dark:text-[#B89AA0] tabular-nums">
+                            <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
                               {session.platform} ·{' '}
                               {new Date(session.lastActiveAtIso).toLocaleTimeString(
                                 locale === 'bn' ? 'bn-BD' : 'en-US',
@@ -430,14 +430,14 @@ export function SettingsSheet({
 
           {identity ? (
             <section className="flex flex-col gap-2">
-              <h3 className="text-xs font-semibold text-[#75565B] dark:text-[#B89AA0]">
+              <h3 className="text-xs font-semibold text-[#71717A] dark:text-[#A1A1AA]">
                 {t('settings.notificationsSection')}
               </h3>
               <Card padding="md" className="flex flex-col gap-3">
-                <p className="text-[11px] leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+                <p className="text-[11px] leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                   {t('settings.notificationsPrivacyNote')}
                 </p>
-                <div className="flex flex-col divide-y divide-[#EEDCD6] dark:divide-[#3B252A]">
+                <div className="flex flex-col divide-y divide-[#E4E4E7] dark:divide-[#262626]">
                   {notificationItems.map((item) => {
                     const enabled = notificationPrefs[item.key];
                     return (
@@ -446,10 +446,10 @@ export function SettingsSheet({
                         className="flex items-center justify-between gap-3 py-2.5 first:pt-1 last:pb-1"
                       >
                         <div className="min-w-0 flex flex-col gap-0.5">
-                          <span className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+                          <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
                             {item.label}
                           </span>
-                          <span className="text-[11px] leading-snug text-[#75565B] dark:text-[#B89AA0]">
+                          <span className="text-[11px] leading-snug text-[#71717A] dark:text-[#A1A1AA]">
                             {item.description}
                           </span>
                         </div>
@@ -461,10 +461,10 @@ export function SettingsSheet({
                           onClick={() => handleToggleNotification(item.key)}
                           className={[
                             'min-h-[44px] min-w-[68px] shrink-0 px-3 rounded-[8px] text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap',
-                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]',
+                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]',
                             enabled
-                              ? 'bg-[#C83E4D] text-[#FFFFFF] border-[#C83E4D] dark:bg-[#E05A68] dark:text-[#191012] dark:border-[#E05A68]'
-                              : 'bg-[#FFF8F5] dark:bg-[#191012] text-[#75565B] dark:text-[#B89AA0] border-[#EEDCD6] dark:border-[#3B252A]',
+                              ? 'bg-[#DC2636] text-[#FFFFFF] border-[#DC2636] dark:bg-[#E53945] dark:text-[#000000] dark:border-[#E53945]'
+                              : 'bg-[#FFFFFF] dark:bg-[#000000] text-[#71717A] dark:text-[#A1A1AA] border-[#E4E4E7] dark:border-[#262626]',
                           ].join(' ')}
                         >
                           {enabled
@@ -476,9 +476,9 @@ export function SettingsSheet({
                   })}
                 </div>
 
-                <div className="border-t border-[#EEDCD6] dark:border-[#3B252A] pt-3 flex flex-col gap-2.5">
+                <div className="border-t border-[#E4E4E7] dark:border-[#262626] pt-3 flex flex-col gap-2.5">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="text-[#75565B] dark:text-[#B89AA0]">
+                    <span className="text-[#71717A] dark:text-[#A1A1AA]">
                       {t('settings.pushPlatformLabel')}
                     </span>
                     <Badge tone="neutral">
@@ -534,8 +534,8 @@ export function SettingsSheet({
                   {notificationPrefs.newMatches ||
                   notificationPrefs.newMessages ||
                   notificationPrefs.anonymousSessionAlerts ? (
-                    <div className="rounded-[8px] border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFF8F5] dark:bg-[#191012] p-2.5 flex flex-col gap-1.5">
-                      <span className="text-[11px] font-semibold text-[#75565B] dark:text-[#B89AA0]">
+                    <div className="rounded-[8px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#000000] p-2.5 flex flex-col gap-1.5">
+                      <span className="text-[11px] font-semibold text-[#71717A] dark:text-[#A1A1AA]">
                         {t('settings.pushGenericPreviewHeading')}
                       </span>
                       {PUSH_PREVIEW_EVENTS.map((evt) => {
@@ -548,10 +548,10 @@ export function SettingsSheet({
                         return (
                           <div
                             key={evt}
-                            className="text-[11px] text-[#2D1619] dark:text-[#F7ECEE] flex items-center justify-between gap-2"
+                            className="text-[11px] text-[#09090B] dark:text-[#FAFAFA] flex items-center justify-between gap-2"
                           >
                             <span className="font-medium">{payload.title}:</span>
-                            <span className="text-[#75565B] dark:text-[#B89AA0] truncate">
+                            <span className="text-[#71717A] dark:text-[#A1A1AA] truncate">
                               {payload.body}
                             </span>
                           </div>
@@ -566,7 +566,7 @@ export function SettingsSheet({
 
           {identity ? (
             <section className="flex flex-col gap-2">
-              <h3 className="text-xs font-semibold text-[#75565B] dark:text-[#B89AA0]">
+              <h3 className="text-xs font-semibold text-[#71717A] dark:text-[#A1A1AA]">
                 {t('settings.subscriptionSection')}
               </h3>
               {entitlementLoading ? (
@@ -595,7 +595,7 @@ export function SettingsSheet({
               ) : entitlement ? (
                 <Card padding="md" className="flex flex-col gap-3 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#75565B] dark:text-[#B89AA0]">
+                    <span className="text-[#71717A] dark:text-[#A1A1AA]">
                       {t('voice.currentTierLabel')}
                     </span>
                     <Badge
@@ -610,7 +610,7 @@ export function SettingsSheet({
                   </div>
 
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#75565B] dark:text-[#B89AA0]">
+                    <span className="text-[#71717A] dark:text-[#A1A1AA]">
                       {t('settings.subStateLabel')}
                     </span>
                     <Badge
@@ -628,20 +628,20 @@ export function SettingsSheet({
                   </div>
 
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#75565B] dark:text-[#B89AA0]">
+                    <span className="text-[#71717A] dark:text-[#A1A1AA]">
                       {t('settings.subProviderLabel')}
                     </span>
-                    <span className="font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+                    <span className="font-medium text-[#09090B] dark:text-[#FAFAFA]">
                       {t(`settings.subProvider_${entitlement.provider}`)}
                     </span>
                   </div>
 
                   {entitlement.validUntilIso ? (
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[#75565B] dark:text-[#B89AA0]">
+                      <span className="text-[#71717A] dark:text-[#A1A1AA]">
                         {t('settings.subValidUntilLabel')}
                       </span>
-                      <span className="font-medium text-[#2D1619] dark:text-[#F7ECEE] tabular-nums">
+                      <span className="font-medium text-[#09090B] dark:text-[#FAFAFA] tabular-nums">
                         {new Date(entitlement.validUntilIso).toLocaleDateString(
                           locale === 'bn' ? 'bn-BD' : 'en-US'
                         )}
@@ -649,18 +649,18 @@ export function SettingsSheet({
                     </div>
                   ) : null}
 
-                  <div className="flex items-start gap-2 rounded-[8px] border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFF8F5] dark:bg-[#191012] p-2.5 text-[11px] leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+                  <div className="flex items-start gap-2 rounded-[8px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#000000] p-2.5 text-[11px] leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                     <ShieldCheck
-                      className="w-4 h-4 shrink-0 text-[#C83E4D] dark:text-[#E05A68] mt-0.5 stroke-[1.75]"
+                      className="w-4 h-4 shrink-0 text-[#DC2636] dark:text-[#E53945] mt-0.5 stroke-[1.75]"
                       aria-hidden="true"
                     />
                     <span>{t('settings.subServerVerifiedNote')}</span>
                   </div>
 
                   {isMockMode ? (
-                    <div className="border-t border-[#EEDCD6] dark:border-[#3B252A] pt-3 flex flex-col gap-2.5">
+                    <div className="border-t border-[#E4E4E7] dark:border-[#262626] pt-3 flex flex-col gap-2.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+                        <span className="text-xs font-semibold text-[#09090B] dark:text-[#FAFAFA]">
                           {t('settings.subSandboxHeading')}
                         </span>
                         <Badge tone="warning">
@@ -668,11 +668,11 @@ export function SettingsSheet({
                         </Badge>
                       </div>
 
-                      <p className="text-[11px] leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+                      <p className="text-[11px] leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                         {t('settings.subSandboxIdempotentNote')}
                       </p>
 
-                      <div className="grid grid-cols-2 gap-1.5 p-1 rounded-[8px] bg-[#FFF8F5] dark:bg-[#191012] border border-[#EEDCD6] dark:border-[#3B252A]">
+                      <div className="grid grid-cols-2 gap-1.5 p-1 rounded-[8px] bg-[#FFFFFF] dark:bg-[#000000] border border-[#E4E4E7] dark:border-[#262626]">
                         {(['GOOGLE_PLAY', 'APP_STORE'] as const).map((prov) => {
                           const active = sandboxProvider === prov;
                           return (
@@ -683,10 +683,10 @@ export function SettingsSheet({
                               aria-pressed={active}
                               className={[
                                 'min-h-[36px] px-2 rounded-[6px] text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap',
-                                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]',
+                                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]',
                                 active
-                                  ? 'bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A]'
-                                  : 'text-[#75565B] dark:text-[#B89AA0]',
+                                  ? 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626]'
+                                  : 'text-[#71717A] dark:text-[#A1A1AA]',
                               ].join(' ')}
                             >
                               {t(`settings.subProvider_${prov}`)}
@@ -739,11 +739,11 @@ export function SettingsSheet({
 
           {isModerationAdminRole(identity?.role) && onOpenModeration ? (
             <section className="flex flex-col gap-2">
-              <h3 className="text-xs font-semibold text-[#75565B] dark:text-[#B89AA0]">
+              <h3 className="text-xs font-semibold text-[#71717A] dark:text-[#A1A1AA]">
                 {t('settings.moderationSection')}
               </h3>
               <Card padding="md" className="flex flex-col gap-3">
-                <p className="text-xs leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+                <p className="text-xs leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                   {t('settings.moderationDescription')}
                 </p>
                 <Button
@@ -763,40 +763,40 @@ export function SettingsSheet({
 
           {identity && quota ? (
             <section className="flex flex-col gap-2">
-              <h3 className="text-xs font-semibold text-[#75565B] dark:text-[#B89AA0]">
+              <h3 className="text-xs font-semibold text-[#71717A] dark:text-[#A1A1AA]">
                 {t('voice.settingsSectionTitle')}
               </h3>
               <Card padding="md" className="flex flex-col gap-2.5 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#75565B] dark:text-[#B89AA0]">
+                  <span className="text-[#71717A] dark:text-[#A1A1AA]">
                     {t('voice.currentTierLabel')}
                   </span>
-                  <span className="font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+                  <span className="font-semibold text-[#09090B] dark:text-[#FAFAFA]">
                     {quota.tier === 'PREMIUM'
                       ? t('voice.tierPremium')
                       : t('voice.tierFree')}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#75565B] dark:text-[#B89AA0]">
+                  <span className="text-[#71717A] dark:text-[#A1A1AA]">
                     {t('voice.callsTodayLabel')}
                   </span>
-                  <span className="font-semibold text-[#2D1619] dark:text-[#F7ECEE] tabular-nums">
+                  <span className="font-semibold text-[#09090B] dark:text-[#FAFAFA] tabular-nums">
                     {quota.usedTodayCalls} / {quota.dailyLimitCalls}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#75565B] dark:text-[#B89AA0]">
+                  <span className="text-[#71717A] dark:text-[#A1A1AA]">
                     {t('voice.maxCallCapLabel')}
                   </span>
-                  <span className="font-medium text-[#2D1619] dark:text-[#F7ECEE] tabular-nums">
+                  <span className="font-medium text-[#09090B] dark:text-[#FAFAFA] tabular-nums">
                     {t('voice.minutesFormat').replace(
                       '{mins}',
                       String(Math.round(quota.maxCallDurationSeconds / 60))
                     )}
                   </span>
                 </div>
-                <p className="text-[11px] leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+                <p className="text-[11px] leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                   {t('voice.neverPaywalledNote')}
                 </p>
                 {isMockMode && quota.usedTodayCalls > 0 ? (
@@ -815,11 +815,11 @@ export function SettingsSheet({
 
           {identity ? (
             <section className="flex flex-col gap-2">
-              <h3 className="text-xs font-semibold text-[#75565B] dark:text-[#B89AA0]">
+              <h3 className="text-xs font-semibold text-[#71717A] dark:text-[#A1A1AA]">
                 {t('settings.dataPrivacySection')}
               </h3>
               <Card padding="md" className="flex flex-col gap-3">
-                <p className="text-[11px] leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+                <p className="text-[11px] leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                   {t('settings.downloadDataHint')}
                 </p>
 
@@ -864,14 +864,14 @@ export function SettingsSheet({
           ) : null}
 
         <section className="flex flex-col gap-2">
-          <h3 className="text-xs font-semibold text-[#75565B] dark:text-[#B89AA0]">
+          <h3 className="text-xs font-semibold text-[#71717A] dark:text-[#A1A1AA]">
             {t('settings.appearanceSection')}
           </h3>
           <Card padding="md" className="flex flex-col gap-3">
-            <span className="text-sm font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+            <span className="text-sm font-medium text-[#09090B] dark:text-[#FAFAFA]">
               {t('settings.themeLabel')}
             </span>
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[8px] bg-[#FFF8F5] dark:bg-[#191012] border border-[#EEDCD6] dark:border-[#3B252A]">
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[8px] bg-[#FFFFFF] dark:bg-[#000000] border border-[#E4E4E7] dark:border-[#262626]">
               {THEME_OPTIONS.map((opt) => {
                 const active = preference === opt;
                 const labelKey =
@@ -889,10 +889,10 @@ export function SettingsSheet({
                     aria-pressed={active}
                     className={[
                       'min-h-[40px] px-2 rounded-[6px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]',
                       active
-                        ? 'bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A]'
-                        : 'text-[#75565B] dark:text-[#B89AA0] hover:text-[#2D1619] dark:hover:text-[#F7ECEE]',
+                        ? 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626]'
+                        : 'text-[#71717A] dark:text-[#A1A1AA] hover:text-[#09090B] dark:hover:text-[#FAFAFA]',
                     ].join(' ')}
                   >
                     {t(labelKey)}
@@ -904,14 +904,14 @@ export function SettingsSheet({
         </section>
 
         <section className="flex flex-col gap-2">
-          <h3 className="text-xs font-semibold text-[#75565B] dark:text-[#B89AA0]">
+          <h3 className="text-xs font-semibold text-[#71717A] dark:text-[#A1A1AA]">
             {t('settings.languageSection')}
           </h3>
           <Card padding="md" className="flex flex-col gap-3">
-            <span className="text-sm font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+            <span className="text-sm font-medium text-[#09090B] dark:text-[#FAFAFA]">
               {t('settings.languageLabel')}
             </span>
-            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-[8px] bg-[#FFF8F5] dark:bg-[#191012] border border-[#EEDCD6] dark:border-[#3B252A]">
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-[8px] bg-[#FFFFFF] dark:bg-[#000000] border border-[#E4E4E7] dark:border-[#262626]">
               {(['en', 'bn'] as const).map((code) => {
                 const active = locale === code;
                 return (
@@ -922,10 +922,10 @@ export function SettingsSheet({
                     aria-pressed={active}
                     className={[
                       'min-h-[40px] px-3 rounded-[6px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]',
                       active
-                        ? 'bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A]'
-                        : 'text-[#75565B] dark:text-[#B89AA0] hover:text-[#2D1619] dark:hover:text-[#F7ECEE]',
+                        ? 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626]'
+                        : 'text-[#71717A] dark:text-[#A1A1AA] hover:text-[#09090B] dark:hover:text-[#FAFAFA]',
                     ].join(' ')}
                   >
                     {code === 'en'
@@ -939,12 +939,12 @@ export function SettingsSheet({
         </section>
 
         <section className="flex flex-col gap-2">
-          <h3 className="text-xs font-semibold text-[#75565B] dark:text-[#B89AA0]">
+          <h3 className="text-xs font-semibold text-[#71717A] dark:text-[#A1A1AA]">
             {t('settings.connectionSection')}
           </h3>
           <Card padding="md" className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+              <span className="text-sm font-medium text-[#09090B] dark:text-[#FAFAFA]">
                 {t('settings.statusLabel')}
               </span>
               {health ? (
@@ -958,30 +958,30 @@ export function SettingsSheet({
               ) : null}
             </div>
 
-            <div className="border-t border-[#EEDCD6] dark:border-[#3B252A] pt-3 flex flex-col gap-2 text-xs">
+            <div className="border-t border-[#E4E4E7] dark:border-[#262626] pt-3 flex flex-col gap-2 text-xs">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[#75565B] dark:text-[#B89AA0]">
+                <span className="text-[#71717A] dark:text-[#A1A1AA]">
                   {t('settings.providerLabel')}
                 </span>
-                <span className="font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+                <span className="font-medium text-[#09090B] dark:text-[#FAFAFA]">
                   {providerLabel}
                 </span>
               </div>
 
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[#75565B] dark:text-[#B89AA0]">
+                <span className="text-[#71717A] dark:text-[#A1A1AA]">
                   {t('settings.endpointLabel')}
                 </span>
-                <span className="font-medium text-[#2D1619] dark:text-[#F7ECEE] truncate max-w-[210px]">
+                <span className="font-medium text-[#09090B] dark:text-[#FAFAFA] truncate max-w-[210px]">
                   {health?.endpointLabel ?? '—'}
                 </span>
               </div>
 
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[#75565B] dark:text-[#B89AA0]">
+                <span className="text-[#71717A] dark:text-[#A1A1AA]">
                   {t('settings.lastChecked')}
                 </span>
-                <span className="font-medium text-[#2D1619] dark:text-[#F7ECEE] tabular-nums">
+                <span className="font-medium text-[#09090B] dark:text-[#FAFAFA] tabular-nums">
                   {health
                     ? new Date(health.checkedAtIso).toLocaleTimeString(
                         locale === 'bn' ? 'bn-BD' : 'en-US',
@@ -1006,11 +1006,11 @@ export function SettingsSheet({
 
         {!isInstalled && (isInstallable || isIOS) ? (
           <section className="flex flex-col gap-2">
-            <h3 className="text-xs font-semibold text-[#75565B] dark:text-[#B89AA0]">
+            <h3 className="text-xs font-semibold text-[#71717A] dark:text-[#A1A1AA]">
               {t('settings.installSection')}
             </h3>
             <Card padding="md" className="flex flex-col gap-3">
-              <p className="text-[11px] leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+              <p className="text-[11px] leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                 {t('settings.installHint')}
               </p>
               <Button
@@ -1052,11 +1052,11 @@ export function SettingsSheet({
         closeLabel={t('common.close')}
       >
         <div className="flex flex-col gap-4">
-          <p className="text-sm leading-relaxed text-[#2D1619] dark:text-[#F7ECEE]">
+          <p className="text-sm leading-relaxed text-[#09090B] dark:text-[#FAFAFA]">
             {t('settings.deleteModalBody')}
           </p>
 
-          <Card padding="md" className="flex flex-col gap-2 text-xs text-[#75565B] dark:text-[#B89AA0]">
+          <Card padding="md" className="flex flex-col gap-2 text-xs text-[#71717A] dark:text-[#A1A1AA]">
             <p>· {t('settings.deleteBulletSessions')}</p>
             <p>· {t('settings.deleteBulletProfile')}</p>
             <p>· {t('settings.deleteBulletAuditRetention')}</p>
@@ -1108,10 +1108,10 @@ export function SettingsSheet({
         closeLabel={t('common.close')}
       >
         <div className="flex flex-col gap-3">
-          <p className="text-xs leading-relaxed text-[#2D1619] dark:text-[#F7ECEE]">
+          <p className="text-xs leading-relaxed text-[#09090B] dark:text-[#FAFAFA]">
             {t('settings.installIOSStep1')}
           </p>
-          <p className="text-xs leading-relaxed text-[#2D1619] dark:text-[#F7ECEE]">
+          <p className="text-xs leading-relaxed text-[#09090B] dark:text-[#FAFAFA]">
             {t('settings.installIOSStep2')}
           </p>
           <Button

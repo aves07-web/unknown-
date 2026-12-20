@@ -108,7 +108,7 @@ export function PhotoLightboxModal({
 
   return (
     <div
-      className="fixed inset-0 z-[60] bg-[#191012]/95 flex flex-col safe-top safe-bottom safe-x"
+      className="fixed inset-0 z-[60] bg-[#000000]/95 flex flex-col safe-top safe-bottom safe-x"
       role="dialog"
       aria-modal="true"
       aria-label={t('profile.lightboxTitle')}
@@ -119,7 +119,7 @@ export function PhotoLightboxModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-xs font-medium text-[#F7ECEE] tabular-nums">
+          <span className="text-xs font-medium text-[#FAFAFA] tabular-nums">
             {safeIndex + 1} / {photos.length}
           </span>
           {isOwnProfile ? (
@@ -131,7 +131,7 @@ export function PhotoLightboxModal({
           type="button"
           onClick={onClose}
           aria-label={t('common.close')}
-          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-[#24171A] border border-[#3B252A] text-[#F7ECEE] hover:bg-[#2E1E22] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E05A68]"
+          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-[#111111] border border-[#262626] text-[#FAFAFA] hover:bg-[#18181B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E53945]"
         >
           <X className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
         </button>
@@ -148,13 +148,13 @@ export function PhotoLightboxModal({
             type="button"
             onClick={() => onChangeIndex(safeIndex - 1)}
             aria-label={t('profile.lightboxPrev')}
-            className="absolute left-3 z-10 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-[#24171A]/90 border border-[#3B252A] text-[#F7ECEE] hover:bg-[#2E1E22] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E05A68]"
+            className="absolute left-3 z-10 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-[#111111]/90 border border-[#262626] text-[#FAFAFA] hover:bg-[#18181B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E53945]"
           >
             <ChevronLeft className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
           </button>
         ) : null}
 
-        <div className="relative max-w-[420px] w-full max-h-[70dvh] rounded-xl overflow-hidden border border-[#3B252A] bg-[#24171A] flex items-center justify-center">
+        <div className="relative max-w-[420px] w-full max-h-[70dvh] rounded-xl overflow-hidden border border-[#262626] bg-[#111111] flex items-center justify-center">
           {safeSrc ? (
             <img
               src={safeSrc}
@@ -167,7 +167,7 @@ export function PhotoLightboxModal({
             />
           ) : null}
           {blurred ? (
-            <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-[6px] bg-[#191012] border border-[#3B252A] text-[11px] font-medium text-[#F7ECEE]">
+            <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-[6px] bg-[#000000] border border-[#262626] text-[11px] font-medium text-[#FAFAFA]">
               {t('discover.blurredPhotoBadge')}
             </div>
           ) : null}
@@ -178,7 +178,7 @@ export function PhotoLightboxModal({
             type="button"
             onClick={() => onChangeIndex(safeIndex + 1)}
             aria-label={t('profile.lightboxNext')}
-            className="absolute right-3 z-10 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-[#24171A]/90 border border-[#3B252A] text-[#F7ECEE] hover:bg-[#2E1E22] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E05A68]"
+            className="absolute right-3 z-10 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-[#111111]/90 border border-[#262626] text-[#FAFAFA] hover:bg-[#18181B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E53945]"
           >
             <ChevronRight className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
           </button>

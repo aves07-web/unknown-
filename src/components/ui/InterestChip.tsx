@@ -8,13 +8,13 @@ const PASTEL_TONE_ORDER: readonly PastelChipTone[] = [
 ];
 
 const PASTEL_CHIP_CLASSES: Record<PastelChipTone, string> = {
-  rose: 'bg-[#FCE4E6] text-[#2D1619] border-[#F2C6CA] dark:bg-[#3D1F25] dark:text-[#F7ECEE] dark:border-[#593038]',
+  rose: 'bg-[#FCE4E6] text-[#09090B] border-[#F2C6CA] dark:bg-[#3D1F25] dark:text-[#FAFAFA] dark:border-[#593038]',
   peach:
-    'bg-[#FDEBD9] text-[#2D1619] border-[#F0D1B4] dark:bg-[#3D2A1E] dark:text-[#F7ECEE] dark:border-[#593E2D]',
+    'bg-[#FDEBD9] text-[#09090B] border-[#F0D1B4] dark:bg-[#3D2A1E] dark:text-[#FAFAFA] dark:border-[#593E2D]',
   butter:
-    'bg-[#FFF2CC] text-[#2D1619] border-[#E8D69E] dark:bg-[#3B321A] dark:text-[#F7ECEE] dark:border-[#574A28]',
+    'bg-[#FFF2CC] text-[#09090B] border-[#E8D69E] dark:bg-[#3B321A] dark:text-[#FAFAFA] dark:border-[#574A28]',
   lavender:
-    'bg-[#EFE6FA] text-[#2D1619] border-[#D8C7EE] dark:bg-[#302440] dark:text-[#F7ECEE] dark:border-[#47365E]',
+    'bg-[#EFE6FA] text-[#09090B] border-[#D8C7EE] dark:bg-[#302440] dark:text-[#FAFAFA] dark:border-[#47365E]',
 };
 
 export function getInterestChipTone(

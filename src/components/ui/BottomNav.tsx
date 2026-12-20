@@ -46,7 +46,7 @@ export function BottomNav({
         aria-label="Primary navigation"
         onFocus={onFocusWithin}
         className={[
-          'w-full max-w-[408px] rounded-full bg-[#FFFFFF] dark:bg-[#24171A] border border-[#EEDCD6] dark:border-[#3B252A] shadow-sm',
+          'w-full max-w-[408px] rounded-full bg-[#FFFFFF] dark:bg-[#111111] border border-[#E4E4E7] dark:border-[#262626] shadow-sm',
           'transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none will-change-transform',
           'focus-within:translate-y-0 focus-within:opacity-100 focus-within:pointer-events-auto',
           visible
@@ -69,16 +69,16 @@ export function BottomNav({
                 aria-current={isActive ? 'page' : undefined}
                 className={[
                   'relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] px-1 rounded-full transition-colors cursor-pointer',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]',
                   isActive
-                    ? 'bg-[#FCE4E6] text-[#A62F3C] dark:bg-[#3D1F25] dark:text-[#F7ECEE]'
-                    : 'text-[#75565B] dark:text-[#B89AA0] hover:text-[#2D1619] dark:hover:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22]',
+                    ? 'bg-[#FCE4E6] text-[#DC2636] dark:bg-[#2A1215] dark:text-[#FAFAFA]'
+                    : 'text-[#71717A] dark:text-[#A1A1AA] hover:text-[#09090B] dark:hover:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B]',
                 ].join(' ')}
               >
                 <Icon
                   className={[
                     'w-[18px] h-[18px] stroke-[1.75] shrink-0',
-                    isActive ? 'text-[#C83E4D] dark:text-[#E05A68]' : '',
+                    isActive ? 'text-[#DC2636] dark:text-[#E53945]' : '',
                   ]
                     .filter(Boolean)
                     .join(' ')}

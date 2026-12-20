@@ -372,10 +372,10 @@ export function DiscoverTabView({
 
       {likeLimitReached && likeQuota ? (
         <Card padding="md" className="flex flex-col gap-1">
-          <p className="text-xs font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+          <p className="text-xs font-semibold text-[#09090B] dark:text-[#FAFAFA]">
             {t('discover.dailyLikesReachedTitle')}
           </p>
-          <p className="text-xs leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+          <p className="text-xs leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
             {t('discover.dailyLikesReachedBody').replace(
               '{limit}',
               String(likeQuota.dailyLimit)
@@ -383,7 +383,7 @@ export function DiscoverTabView({
           </p>
         </Card>
       ) : showLowLikesHint && likeQuota ? (
-        <div className="px-3 py-2 rounded-[8px] border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFFFFF] dark:bg-[#24171A] text-xs text-[#75565B] dark:text-[#B89AA0] tabular-nums">
+        <div className="px-3 py-2 rounded-[8px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#111111] text-xs text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
           {t('discover.dailyLikesRemaining')
             .replace('{remaining}', String(likeQuota.remainingToday))
             .replace('{limit}', String(likeQuota.dailyLimit))}
@@ -406,7 +406,7 @@ export function DiscoverTabView({
       {limitBlockedNotice ? (
         <div
           role="status"
-          className="px-3 py-2 rounded-[8px] border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFFFFF] dark:bg-[#24171A] text-xs text-center text-[#75565B] dark:text-[#B89AA0]"
+          className="px-3 py-2 rounded-[8px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#111111] text-xs text-center text-[#71717A] dark:text-[#A1A1AA]"
         >
           {t('discover.swipeLimitBlockedNotice')}
         </div>

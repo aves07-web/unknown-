@@ -39,8 +39,8 @@ export function Avatar({
     <div
       className={[
         'relative inline-flex items-center justify-center rounded-full overflow-hidden shrink-0',
-        'bg-[#FBF0EC] dark:bg-[#2E1E22] text-[#75565B] dark:text-[#B89AA0]',
-        'border border-[#EEDCD6] dark:border-[#3B252A] font-semibold select-none',
+        'bg-[#F4F4F5] dark:bg-[#18181B] text-[#71717A] dark:text-[#A1A1AA]',
+        'border border-[#E4E4E7] dark:border-[#262626] font-semibold select-none',
         sizeClasses[size],
       ].join(' ')}
       aria-label={alt}

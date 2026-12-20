@@ -21,6 +21,8 @@ import {
   MAX_CHAT_MESSAGE_LENGTH,
   MatchDTO,
   MatchMessageDTO,
+  formatInterestLabel,
+  formatLocationLabel,
   isDomainError,
 } from '../../domain';
 import {
@@ -496,7 +498,7 @@ export function MatchThreadView({
       t('matches.starterBook'),
     ];
     if (peer.interests.length > 0) {
-      const firstInterest = t(`profile.interestTags.${peer.interests[0]}`);
+      const firstInterest = formatInterestLabel(peer.interests[0], t);
       list.unshift(
         t('matches.starterInterests').replace('{interest}', firstInterest)
       );
@@ -505,16 +507,16 @@ export function MatchThreadView({
   }, [peer.interests, t]);
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 bg-[#FFF8F5] dark:bg-[#191012]">
+    <div className="flex flex-col flex-1 min-h-0 bg-[#FFFFFF] dark:bg-[#000000]">
       {/* Sticky Thread Header */}
-      <header className="shrink-0 safe-top bg-[#FFF8F5] dark:bg-[#191012] border-b border-[#EEDCD6] dark:border-[#3B252A] relative z-20">
+      <header className="shrink-0 safe-top bg-[#FFFFFF] dark:bg-[#000000] border-b border-[#E4E4E7] dark:border-[#262626] relative z-20">
         <div className="h-[56px] px-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
             <button
               type="button"
               onClick={onBack}
               aria-label={t('matches.backToMatches')}
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#2D1619] dark:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#09090B] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]"
             >
               <ArrowLeft className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
             </button>
@@ -525,7 +527,7 @@ export function MatchThreadView({
                 setProfileSheetMode('none');
                 setProfileSheetOpen(true);
               }}
-              className="min-h-[44px] flex items-center gap-2.5 min-w-0 text-left pr-2 rounded-[8px] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]"
+              className="min-h-[44px] flex items-center gap-2.5 min-w-0 text-left pr-2 rounded-[8px] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]"
             >
               <Avatar
                 src={
@@ -538,12 +540,12 @@ export function MatchThreadView({
                 size="sm"
               />
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#2D1619] dark:text-[#F7ECEE] truncate">
+                <p className="text-sm font-semibold text-[#09090B] dark:text-[#FAFAFA] truncate">
                   {peer.displayName},{' '}
                   <span className="tabular-nums">{peer.age}</span>
                 </p>
-                <p className="text-[11px] text-[#75565B] dark:text-[#B89AA0] truncate">
-                  {t(`profile.cities.${peer.city}`)}
+                <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] truncate">
+                  {formatLocationLabel(peer, t)}
                 </p>
               </div>
             </button>
@@ -555,7 +557,7 @@ export function MatchThreadView({
               disabled={isLocked}
               onClick={() => void startCall('MATCH', match.matchId)}
               aria-label={t('voice.startCallLabel')}
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#75565B] dark:text-[#B89AA0] hover:text-[#2D1619] dark:hover:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] disabled:opacity-40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#71717A] dark:text-[#A1A1AA] hover:text-[#09090B] dark:hover:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] disabled:opacity-40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]"
             >
               <Phone className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
             </button>
@@ -565,7 +567,7 @@ export function MatchThreadView({
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-label={t('matches.menuButton')}
               aria-expanded={menuOpen}
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#75565B] dark:text-[#B89AA0] hover:text-[#2D1619] dark:hover:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#71717A] dark:text-[#A1A1AA] hover:text-[#09090B] dark:hover:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]"
             >
               <MoreVertical
                 className="w-5 h-5 stroke-[1.75]"
@@ -582,7 +584,7 @@ export function MatchThreadView({
                 />
                 <div
                   role="menu"
-                  className="absolute right-1 top-12 z-30 w-52 rounded-[12px] bg-[#FFFFFF] dark:bg-[#24171A] border border-[#EEDCD6] dark:border-[#3B252A] py-1"
+                  className="absolute right-1 top-12 z-30 w-52 rounded-[12px] bg-[#FFFFFF] dark:bg-[#111111] border border-[#E4E4E7] dark:border-[#262626] py-1"
                 >
                   <button
                     type="button"
@@ -592,7 +594,7 @@ export function MatchThreadView({
                       setProfileSheetMode('none');
                       setProfileSheetOpen(true);
                     }}
-                    className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 text-sm text-[#2D1619] dark:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] cursor-pointer text-left"
+                    className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 text-sm text-[#09090B] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] cursor-pointer text-left"
                   >
                     <User className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
                     {t('matches.viewProfile')}
@@ -605,7 +607,7 @@ export function MatchThreadView({
                       setMenuOpen(false);
                       void handleToggleMyPhotoVisibility();
                     }}
-                    className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 text-sm text-[#2D1619] dark:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] disabled:opacity-50 cursor-pointer text-left"
+                    className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 text-sm text-[#09090B] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] disabled:opacity-50 cursor-pointer text-left"
                   >
                     {myPhotoVisible ? (
                       <EyeOff
@@ -647,7 +649,7 @@ export function MatchThreadView({
                       setSelectedKindNoteIndex(0);
                       setKindExitOpen(true);
                     }}
-                    className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 text-sm text-[#2D1619] dark:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] disabled:opacity-50 cursor-pointer text-left"
+                    className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 text-sm text-[#09090B] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] disabled:opacity-50 cursor-pointer text-left"
                   >
                     <HeartHandshake
                       className="w-4 h-4 stroke-[1.75]"
@@ -663,7 +665,7 @@ export function MatchThreadView({
                       setMenuOpen(false);
                       setUnmatchConfirmOpen(true);
                     }}
-                    className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 text-sm text-[#2D1619] dark:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] disabled:opacity-50 cursor-pointer text-left"
+                    className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 text-sm text-[#09090B] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] disabled:opacity-50 cursor-pointer text-left"
                   >
                     <UserMinus
                       className="w-4 h-4 stroke-[1.75]"
@@ -680,7 +682,7 @@ export function MatchThreadView({
                             setMenuOpen(false);
                             void previewSimulateIncomingCall('MATCH', match.matchId);
                           }}
-                          className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 text-sm text-[#2D1619] dark:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] cursor-pointer text-left"
+                          className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 text-sm text-[#09090B] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] cursor-pointer text-left"
                         >
                           <PhoneIncoming
                             className="w-4 h-4 stroke-[1.75]"
@@ -697,7 +699,7 @@ export function MatchThreadView({
                               setMenuOpen(false);
                               void handleTogglePreviewPeerPhoto();
                             }}
-                            className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 text-sm text-[#2D1619] dark:text-[#F7ECEE] hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] disabled:opacity-50 cursor-pointer text-left"
+                            className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 text-sm text-[#09090B] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] disabled:opacity-50 cursor-pointer text-left"
                           >
                             {peerPhotoVisible ? (
                               <EyeOff
@@ -715,7 +717,7 @@ export function MatchThreadView({
                         ) : null}
                       </>
                     ) : null}
-                    <div className="my-1 border-t border-[#EEDCD6] dark:border-[#3B252A]" />
+                    <div className="my-1 border-t border-[#E4E4E7] dark:border-[#262626]" />
                   <button
                     type="button"
                     role="menuitem"
@@ -752,7 +754,7 @@ export function MatchThreadView({
         ref={scrollContainerRef}
         className="flex-1 min-h-0 overflow-y-auto px-4 py-4 flex flex-col gap-3"
       >
-        <p className="text-[11px] leading-relaxed text-center text-[#75565B] dark:text-[#B89AA0] px-2">
+        <p className="text-[11px] leading-relaxed text-center text-[#71717A] dark:text-[#A1A1AA] px-2">
           {t('matches.securityNote')}
         </p>
 
@@ -765,13 +767,13 @@ export function MatchThreadView({
             sharedParts.push(
               match.sharedInterests
                 .slice(0, 3)
-                .map((tag) => t(`profile.interestTags.${tag}`))
+                .map((tag) => formatInterestLabel(tag, t))
                 .join(', ')
             );
           }
           return (
-            <div className="px-3 py-2 rounded-[8px] border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFFFFF] dark:bg-[#24171A] text-[11px] text-center text-[#75565B] dark:text-[#B89AA0]">
-              <span className="font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+            <div className="px-3 py-2 rounded-[8px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#111111] text-[11px] text-center text-[#71717A] dark:text-[#A1A1AA]">
+              <span className="font-medium text-[#09090B] dark:text-[#FAFAFA]">
                 {t('matches.memoryNotePrefix')}
               </span>
               {sharedParts.length > 0
@@ -784,20 +786,20 @@ export function MatchThreadView({
         {match.source === 'ANONYMOUS_REVEAL' ||
         !myPhotoVisible ||
         !peerPhotoVisible ? (
-          <div className="px-3 py-2 rounded-[8px] border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFFFFF] dark:bg-[#24171A] flex items-center justify-between gap-2.5">
+          <div className="px-3 py-2 rounded-[8px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#111111] flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2 min-w-0">
               {myPhotoVisible ? (
                 <Eye
-                  className="w-3.5 h-3.5 shrink-0 text-[#75565B] dark:text-[#B89AA0] stroke-[1.75]"
+                  className="w-3.5 h-3.5 shrink-0 text-[#71717A] dark:text-[#A1A1AA] stroke-[1.75]"
                   aria-hidden="true"
                 />
               ) : (
                 <EyeOff
-                  className="w-3.5 h-3.5 shrink-0 text-[#75565B] dark:text-[#B89AA0] stroke-[1.75]"
+                  className="w-3.5 h-3.5 shrink-0 text-[#71717A] dark:text-[#A1A1AA] stroke-[1.75]"
                   aria-hidden="true"
                 />
               )}
-              <span className="text-[11px] leading-snug text-[#75565B] dark:text-[#B89AA0]">
+              <span className="text-[11px] leading-snug text-[#71717A] dark:text-[#A1A1AA]">
                 {!myPhotoVisible && !peerPhotoVisible
                   ? t('matches.photosBothHiddenNotice')
                   : !myPhotoVisible && peerPhotoVisible
@@ -821,7 +823,7 @@ export function MatchThreadView({
                 type="button"
                 disabled={photoToggleBusy}
                 onClick={() => void handleToggleMyPhotoVisibility()}
-                className="min-h-[36px] px-2.5 rounded-[6px] border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFF8F5] dark:bg-[#191012] text-[11px] font-medium text-[#2D1619] dark:text-[#F7ECEE] hover:border-[#C83E4D] dark:hover:border-[#E05A68] disabled:opacity-50 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                className="min-h-[36px] px-2.5 rounded-[6px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#000000] text-[11px] font-medium text-[#09090B] dark:text-[#FAFAFA] hover:border-[#DC2636] dark:hover:border-[#E53945] disabled:opacity-50 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
               >
                 {myPhotoVisible
                   ? t('matches.hideMyPhotoAction')
@@ -863,10 +865,10 @@ export function MatchThreadView({
           <div className="my-auto py-4">
             <Card padding="lg" className="flex flex-col gap-3">
               <div className="flex flex-col gap-1">
-                <h2 className="text-sm font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+                <h2 className="text-sm font-semibold text-[#09090B] dark:text-[#FAFAFA]">
                   {t('matches.startersHeading')}
                 </h2>
-                <p className="text-xs leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+                <p className="text-xs leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                   {t('matches.startersEmptyBody').replace(
                     '{name}',
                     peer.displayName
@@ -879,7 +881,7 @@ export function MatchThreadView({
                     key={promptText}
                     type="button"
                     onClick={() => handleStarterClick(promptText)}
-                    className="min-h-[44px] px-3 py-2 text-left text-xs leading-snug rounded-[8px] border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFF8F5] dark:bg-[#191012] text-[#2D1619] dark:text-[#F7ECEE] hover:border-[#C83E4D] dark:hover:border-[#E05A68] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68]"
+                    className="min-h-[44px] px-3 py-2 text-left text-xs leading-snug rounded-[8px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#000000] text-[#09090B] dark:text-[#FAFAFA] hover:border-[#DC2636] dark:hover:border-[#E53945] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]"
                   >
                     {promptText}
                   </button>
@@ -911,14 +913,14 @@ export function MatchThreadView({
                       msg.isSelf
                         ? isFailed
                           ? 'bg-[#FDF0F2] dark:bg-[#31151B] text-[#9B1C2E] dark:text-[#F06475] border border-[#EBC2C8] dark:border-[#6B2B35]'
-                          : 'bg-[#C83E4D] text-[#FFFFFF] dark:bg-[#E05A68] dark:text-[#191012]'
-                        : 'bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A]',
+                          : 'bg-[#DC2636] text-[#FFFFFF] dark:bg-[#E53945] dark:text-[#000000]'
+                        : 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626]',
                     ].join(' ')}
                   >
                     {msg.body}
                   </div>
 
-                  <div className="mt-1 px-0.5 flex items-center gap-2 text-[11px] text-[#75565B] dark:text-[#B89AA0]">
+                  <div className="mt-1 px-0.5 flex items-center gap-2 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
                     <span className="tabular-nums">{formattedTime}</span>
                     {msg.isSelf ? (
                       isSending ? (
@@ -949,20 +951,20 @@ export function MatchThreadView({
 
       {/* Bottom Area: Lockout Notice OR Sticky Keyboard-Safe Composer */}
       {isLocked ? (
-        <div className="shrink-0 keyboard-safe-bottom safe-x px-4 py-3 bg-[#FFFFFF] dark:bg-[#24171A] border-t border-[#EEDCD6] dark:border-[#3B252A]">
+        <div className="shrink-0 keyboard-safe-bottom safe-x px-4 py-3 bg-[#FFFFFF] dark:bg-[#111111] border-t border-[#E4E4E7] dark:border-[#262626]">
           <div className="flex flex-col gap-2.5">
             <div className="flex items-start gap-2.5">
               <Lock
-                className="w-4 h-4 mt-0.5 shrink-0 text-[#75565B] dark:text-[#B89AA0] stroke-[1.75]"
+                className="w-4 h-4 mt-0.5 shrink-0 text-[#71717A] dark:text-[#A1A1AA] stroke-[1.75]"
                 aria-hidden="true"
               />
               <div className="flex flex-col gap-0.5 min-w-0">
-                <p className="text-sm font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+                <p className="text-sm font-semibold text-[#09090B] dark:text-[#FAFAFA]">
                   {lockedReason === 'blocked'
                     ? t('matches.lockedBlockedTitle')
                     : t('matches.lockedUnmatchedTitle')}
                 </p>
-                <p className="text-xs leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+                <p className="text-xs leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                   {t('matches.lockedGenericBody')}
                 </p>
               </div>
@@ -975,7 +977,7 @@ export function MatchThreadView({
       ) : (
         <form
           onSubmit={(e) => void handleSend(e)}
-          className="shrink-0 keyboard-safe-bottom safe-x bg-[#FFFFFF] dark:bg-[#24171A] border-t border-[#EEDCD6] dark:border-[#3B252A] px-3 py-2.5 flex flex-col gap-1.5"
+          className="shrink-0 keyboard-safe-bottom safe-x bg-[#FFFFFF] dark:bg-[#111111] border-t border-[#E4E4E7] dark:border-[#262626] px-3 py-2.5 flex flex-col gap-1.5"
         >
           {composerError ? (
             <p className="text-xs text-[#9B1C2E] dark:text-[#F06475] px-1">
@@ -1009,7 +1011,7 @@ export function MatchThreadView({
                 }}
                 placeholder={t('matches.inputPlaceholder')}
                 aria-label={t('matches.inputPlaceholder')}
-                className="w-full min-h-[44px] max-h-[112px] px-3 py-2.5 text-sm leading-snug rounded-[8px] bg-[#FFF8F5] dark:bg-[#191012] text-[#2D1619] dark:text-[#F7ECEE] placeholder:text-[#75565B] dark:placeholder:text-[#B89AA0] border border-[#EEDCD6] dark:border-[#3B252A] focus:outline-none focus:ring-2 focus:ring-[#C83E4D] dark:focus:ring-[#E05A68] resize-none overflow-y-auto"
+                className="w-full min-h-[44px] max-h-[112px] px-3 py-2.5 text-sm leading-snug rounded-[8px] bg-[#FFFFFF] dark:bg-[#000000] text-[#09090B] dark:text-[#FAFAFA] placeholder:text-[#71717A] dark:placeholder:text-[#A1A1AA] border border-[#E4E4E7] dark:border-[#262626] focus:outline-none focus:ring-2 focus:ring-[#DC2636] dark:focus:ring-[#E53945] resize-none overflow-y-auto"
               />
             </div>
 
@@ -1017,7 +1019,7 @@ export function MatchThreadView({
               type="submit"
               disabled={draft.trim().length === 0}
               aria-label={t('matches.sendButton')}
-              className="min-h-[44px] min-w-[44px] px-3.5 inline-flex items-center justify-center rounded-[8px] bg-[#C83E4D] text-[#FFFFFF] hover:bg-[#A62F3C] dark:bg-[#E05A68] dark:text-[#191012] dark:hover:bg-[#C84553] dark:hover:text-[#FFFFFF] disabled:opacity-45 disabled:pointer-events-none transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83E4D] dark:focus-visible:ring-[#E05A68] shrink-0"
+              className="min-h-[44px] min-w-[44px] px-3.5 inline-flex items-center justify-center rounded-[8px] bg-[#DC2636] text-[#FFFFFF] hover:bg-[#B91C1C] dark:bg-[#E53945] dark:text-[#000000] dark:hover:bg-[#DC2636] dark:hover:text-[#FFFFFF] disabled:opacity-45 disabled:pointer-events-none transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945] shrink-0"
             >
               <SendHorizontal
                 className="w-4 h-4 stroke-[2]"
@@ -1033,7 +1035,7 @@ export function MatchThreadView({
                   'text-[11px] tabular-nums',
                   draft.length >= MAX_CHAT_MESSAGE_LENGTH
                     ? 'text-[#9B1C2E] dark:text-[#F06475] font-medium'
-                    : 'text-[#75565B] dark:text-[#B89AA0]',
+                    : 'text-[#71717A] dark:text-[#A1A1AA]',
                 ].join(' ')}
               >
                 {draft.length}/{MAX_CHAT_MESSAGE_LENGTH}
@@ -1078,7 +1080,7 @@ export function MatchThreadView({
         closeLabel={t('common.close')}
       >
         <div className="flex flex-col gap-4">
-          <p className="text-sm leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+          <p className="text-sm leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
             {t('matches.unmatchConfirmBody')}
           </p>
           <div className="grid grid-cols-2 gap-3">
@@ -1109,7 +1111,7 @@ export function MatchThreadView({
         closeLabel={t('common.close')}
       >
         <div className="flex flex-col gap-3.5">
-          <p className="text-xs leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+          <p className="text-xs leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
             {t('matches.endKindlyBody')}
           </p>
           <div className="flex flex-col gap-2">
@@ -1125,8 +1127,8 @@ export function MatchThreadView({
                   className={[
                     'min-h-[44px] px-3 py-2.5 rounded-[8px] border text-left text-xs leading-relaxed transition-colors cursor-pointer',
                     selected
-                      ? 'bg-[#FCE4E6] dark:bg-[#3D1F25] border-[#C83E4D] dark:border-[#E05A68] text-[#2D1619] dark:text-[#F7ECEE]'
-                      : 'bg-[#FFF8F5] dark:bg-[#191012] border-[#EEDCD6] dark:border-[#3B252A] text-[#75565B] dark:text-[#B89AA0]',
+                      ? 'bg-[#FCE4E6] dark:bg-[#3D1F25] border-[#DC2636] dark:border-[#E53945] text-[#09090B] dark:text-[#FAFAFA]'
+                      : 'bg-[#FFFFFF] dark:bg-[#000000] border-[#E4E4E7] dark:border-[#262626] text-[#71717A] dark:text-[#A1A1AA]',
                   ].join(' ')}
                 >
                   {note}

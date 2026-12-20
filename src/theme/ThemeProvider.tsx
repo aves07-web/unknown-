@@ -74,7 +74,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     if (metaThemeColor) {
       metaThemeColor.setAttribute(
         'content',
-        resolvedTheme === 'dark' ? '#191012' : '#FFF8F5'
+        resolvedTheme === 'dark' ? '#000000' : '#FFFFFF'
       );
     }
     try {

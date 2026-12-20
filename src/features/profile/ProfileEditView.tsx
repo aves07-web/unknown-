@@ -1,25 +1,25 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { MapPin } from 'lucide-react';
 import {
   AppLocale,
-  BANGLADESH_CITIES,
-  BangladeshCity,
+  BANGLADESH_DISTRICTS,
   DiscoveryIntentionFilter,
   DiscoveryPreferencesDTO,
   GenderIdentity,
-  INTEREST_CATALOG,
   InterestPreference,
   MAX_BIO_LENGTH,
-  MAX_INTERESTS_PER_PROFILE,
   PublicProfileDTO,
   RELATIONSHIP_INTENTIONS,
   RelationshipIntention,
   UpsertProfileInput,
   isDomainError,
+  resolveBangladeshCity,
   validateDiscoveryPreferences,
   validateProfileInput,
 } from '../../domain';
 import { Button, Card, Input } from '../../components/ui';
 import { useI18n } from '../../i18n';
+import { InterestPicker } from './InterestPicker';
 
 export interface ProfileEditViewProps {
   profile: PublicProfileDTO;
@@ -54,6 +54,7 @@ export function ProfileEditView({
 
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [gender, setGender] = useState<GenderIdentity>(profile.gender);
+  const [genderCustom, setGenderCustom] = useState(profile.genderCustom ?? '');
   const [interestedIn, setInterestedIn] = useState<InterestPreference>(
     profile.interestedIn
   );
@@ -62,7 +63,7 @@ export function ProfileEditView({
   );
   const [intentionFilter, setIntentionFilter] =
     useState<DiscoveryIntentionFilter>(preferences.intentionFilter ?? 'ALL');
-  const [city, setCity] = useState<BangladeshCity>(profile.city);
+  const [location, setLocation] = useState(profile.location ?? profile.city);
   const [langChoice, setLangChoice] = useState<LanguageChoice>(
     toLanguageChoice(profile.languages)
   );
@@ -73,23 +74,22 @@ export function ProfileEditView({
 
   const [fieldErrors, setFieldErrors] = useState<{
     displayName?: string;
+    genderCustom?: string;
+    location?: string;
     bio?: string;
     ageRange?: string;
     form?: string;
   }>({});
   const [saving, setSaving] = useState(false);
 
-  const toggleInterest = (tag: string) => {
-    setInterests((prev) => {
-      if (prev.includes(tag)) {
-        return prev.filter((item) => item !== tag);
-      }
-      if (prev.length >= MAX_INTERESTS_PER_PROFILE) {
-        return prev;
-      }
-      return [...prev, tag];
-    });
-  };
+  const quickDistricts = useMemo(() => {
+    const query = location.trim().toLowerCase();
+    if (!query) return BANGLADESH_DISTRICTS.slice(0, 8);
+    const matches = BANGLADESH_DISTRICTS.filter((d) =>
+      d.toLowerCase().includes(query)
+    );
+    return (matches.length > 0 ? matches : BANGLADESH_DISTRICTS).slice(0, 8);
+  }, [location]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -97,13 +97,17 @@ export function ProfileEditView({
 
     const parsedMin = Number(minAge);
     const parsedMax = Number(maxAge);
+    const resolvedLocation = location.trim() || profile.city;
+    const resolvedCity = resolveBangladeshCity(resolvedLocation);
 
     const profileInput: UpsertProfileInput = {
       displayName,
       gender,
+      genderCustom: gender === 'CUSTOM' ? genderCustom.trim() : undefined,
       interestedIn,
       intention,
-      city,
+      city: resolvedCity,
+      location: resolvedLocation,
       bio,
       interests,
       prompts: profile.prompts,
@@ -115,7 +119,7 @@ export function ProfileEditView({
       minAge: parsedMin,
       maxAge: parsedMax,
       interestedIn,
-      cities: [city],
+      cities: [resolvedCity],
       intentionFilter,
     };
 
@@ -124,6 +128,12 @@ export function ProfileEditView({
     } catch (err) {
       if (isDomainError(err) && err.field === 'bio') {
         setFieldErrors({ bio: t('profile.validationBio') });
+      } else if (isDomainError(err) && err.field === 'genderCustom') {
+        setFieldErrors({ genderCustom: err.message });
+      } else if (isDomainError(err) && err.field === 'location') {
+        setFieldErrors({ location: err.message });
+      } else if (isDomainError(err) && err.field === 'interests') {
+        setFieldErrors({ form: err.message });
       } else {
         setFieldErrors({ displayName: t('profile.validationDisplayName') });
       }
@@ -152,7 +162,7 @@ export function ProfileEditView({
   return (
     <form
       onSubmit={(e) => void handleSubmit(e)}
-      className="flex flex-col gap-4 pb-4 keyboard-safe-bottom"
+      className="flex flex-col gap-4 pb-28 keyboard-safe-bottom"
       noValidate
     >
       <Card padding="md" className="flex flex-col gap-4">
@@ -166,11 +176,11 @@ export function ProfileEditView({
         />
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+          <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
             {t('profile.genderLabel')}
           </span>
-          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[8px] bg-[#FFF8F5] dark:bg-[#191012] border border-[#EEDCD6] dark:border-[#3B252A]">
-            {(['WOMAN', 'MAN', 'NON_BINARY'] as const).map((opt) => {
+          <div className="grid grid-cols-2 gap-1.5">
+            {(['WOMAN', 'MAN', 'NON_BINARY', 'CUSTOM'] as const).map((opt) => {
               const active = gender === opt;
               return (
                 <button
@@ -180,10 +190,10 @@ export function ProfileEditView({
                   aria-pressed={active}
                   disabled={saving}
                   className={[
-                    'min-h-[40px] px-2 rounded-[6px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
+                    'min-h-[42px] px-2.5 rounded-[8px] text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap',
                     active
-                      ? 'bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A]'
-                      : 'text-[#75565B] dark:text-[#B89AA0]',
+                      ? 'bg-[#DC2636] text-[#FFFFFF] border-[#DC2636] dark:bg-[#E53945] dark:text-[#FFFFFF] dark:border-[#E53945]'
+                      : 'bg-[#FFFFFF] dark:bg-[#111111] text-[#71717A] dark:text-[#A1A1AA] border-[#E4E4E7] dark:border-[#262626] hover:text-[#09090B] dark:hover:text-[#FAFAFA]',
                   ].join(' ')}
                 >
                   {t(`profile.genderOptions.${opt}`)}
@@ -191,13 +201,26 @@ export function ProfileEditView({
               );
             })}
           </div>
+          {gender === 'CUSTOM' ? (
+            <div className="pt-1">
+              <Input
+                label={t('onboarding.genderCustomLabel')}
+                placeholder={t('onboarding.genderCustomPlaceholder')}
+                value={genderCustom}
+                maxLength={32}
+                onChange={(e) => setGenderCustom(e.target.value)}
+                errorText={fieldErrors.genderCustom}
+                disabled={saving}
+              />
+            </div>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+          <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
             {t('profile.lookingForLabel')}
           </span>
-          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[8px] bg-[#FFF8F5] dark:bg-[#191012] border border-[#EEDCD6] dark:border-[#3B252A]">
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[8px] bg-[#F4F4F5] dark:bg-[#000000] border border-[#E4E4E7] dark:border-[#262626]">
             {(['WOMEN', 'MEN', 'EVERYONE'] as const).map((opt) => {
               const active = interestedIn === opt;
               return (
@@ -210,8 +233,8 @@ export function ProfileEditView({
                   className={[
                     'min-h-[40px] px-2 rounded-[6px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
                     active
-                      ? 'bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A]'
-                      : 'text-[#75565B] dark:text-[#B89AA0]',
+                      ? 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626]'
+                      : 'text-[#71717A] dark:text-[#A1A1AA]',
                   ].join(' ')}
                 >
                   {t(`profile.lookingForOptions.${opt}`)}
@@ -223,10 +246,10 @@ export function ProfileEditView({
 
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+            <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
               {t('profile.intentionLabel')}
             </span>
-            <span className="text-[11px] text-[#75565B] dark:text-[#B89AA0]">
+            <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
               {t('profile.intentionOptionalHint')}
             </span>
           </div>
@@ -243,8 +266,8 @@ export function ProfileEditView({
                   className={[
                     'min-h-[42px] px-2.5 py-1.5 rounded-[8px] text-xs font-medium border transition-colors cursor-pointer text-center',
                     active
-                      ? 'bg-[#C83E4D] text-[#FFFFFF] border-[#C83E4D] dark:bg-[#E05A68] dark:text-[#191012] dark:border-[#E05A68]'
-                      : 'bg-[#FFF8F5] dark:bg-[#191012] text-[#75565B] dark:text-[#B89AA0] border-[#EEDCD6] dark:border-[#3B252A] hover:text-[#2D1619] dark:hover:text-[#F7ECEE]',
+                      ? 'bg-[#DC2636] text-[#FFFFFF] border-[#DC2636] dark:bg-[#E53945] dark:text-[#FFFFFF] dark:border-[#E53945]'
+                      : 'bg-[#FFFFFF] dark:bg-[#111111] text-[#71717A] dark:text-[#A1A1AA] border-[#E4E4E7] dark:border-[#262626] hover:text-[#09090B] dark:hover:text-[#FAFAFA]',
                   ].join(' ')}
                 >
                   {t(`profile.intentionOptions.${opt}`)}
@@ -257,7 +280,7 @@ export function ProfileEditView({
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="discovery-intention-filter"
-            className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]"
+            className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]"
           >
             {t('profile.intentionFilterLabel')}
           </label>
@@ -268,7 +291,7 @@ export function ProfileEditView({
               setIntentionFilter(e.target.value as DiscoveryIntentionFilter)
             }
             disabled={saving}
-            className="w-full min-h-[44px] px-3.5 py-2.5 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A] focus:border-[#C83E4D] dark:focus:border-[#E05A68] focus:outline-none"
+            className="w-full min-h-[44px] px-3.5 py-2.5 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626] focus:border-[#DC2636] dark:focus:border-[#E53945] focus:outline-none"
           >
             <option value="ALL">{t('profile.intentionFilterAll')}</option>
             {RELATIONSHIP_INTENTIONS.map((opt) => (
@@ -281,34 +304,65 @@ export function ProfileEditView({
 
         <div className="flex flex-col gap-1.5">
           <label
-            htmlFor="profile-city-select"
-            className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]"
+            htmlFor="profile-location-input"
+            className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]"
           >
             {t('profile.cityLabel')}
           </label>
-          <select
-            id="profile-city-select"
-            value={city}
-            onChange={(e) => setCity(e.target.value as BangladeshCity)}
-            disabled={saving}
-            className="w-full min-h-[44px] px-3.5 py-2.5 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A] focus:border-[#C83E4D] dark:focus:border-[#E05A68] focus:outline-none"
-          >
-            {BANGLADESH_CITIES.map((c) => (
-              <option key={c} value={c}>
-                {t(`profile.cities.${c}`)}
-              </option>
-            ))}
-          </select>
-          <p className="text-xs text-[#75565B] dark:text-[#B89AA0]">
-            {t('profile.cityPrivacyHint')}
-          </p>
+          <div className="relative">
+            <MapPin
+              className="w-4 h-4 text-[#71717A] dark:text-[#A1A1AA] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              id="profile-location-input"
+              type="text"
+              value={location}
+              maxLength={64}
+              onChange={(e) => setLocation(e.target.value)}
+              placeholder={t('onboarding.locationPlaceholder')}
+              disabled={saving}
+              className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] placeholder:text-[#71717A] dark:placeholder:text-[#A1A1AA] border border-[#E4E4E7] dark:border-[#262626] focus:border-[#DC2636] dark:focus:border-[#E53945] focus:outline-none"
+            />
+          </div>
+          {fieldErrors.location ? (
+            <p className="text-xs text-[#9B1C2E] dark:text-[#F06475]">
+              {fieldErrors.location}
+            </p>
+          ) : (
+            <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
+              {t('profile.cityPrivacyHint')}
+            </p>
+          )}
+          <div className="flex flex-wrap gap-1.5 pt-0.5">
+            {quickDistricts.map((district) => {
+              const active =
+                location.trim().toLowerCase() === district.toLowerCase();
+              return (
+                <button
+                  key={district}
+                  type="button"
+                  onClick={() => setLocation(district)}
+                  disabled={saving}
+                  className={[
+                    'min-h-[34px] px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer',
+                    active
+                      ? 'bg-[#FCE4E6] text-[#DC2636] border-[#F2C6CA] dark:bg-[#2A1215] dark:text-[#FAFAFA] dark:border-[#593038]'
+                      : 'bg-[#FFFFFF] dark:bg-[#111111] text-[#71717A] dark:text-[#A1A1AA] border-[#E4E4E7] dark:border-[#262626]',
+                  ].join(' ')}
+                >
+                  {district}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+          <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
             {t('profile.languagesLabel')}
           </span>
-          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[8px] bg-[#FFF8F5] dark:bg-[#191012] border border-[#EEDCD6] dark:border-[#3B252A]">
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[8px] bg-[#F4F4F5] dark:bg-[#000000] border border-[#E4E4E7] dark:border-[#262626]">
             {(
               [
                 { id: 'bn', label: t('settings.languageBn') },
@@ -327,8 +381,8 @@ export function ProfileEditView({
                   className={[
                     'min-h-[40px] px-2 rounded-[6px] text-xs font-medium transition-colors cursor-pointer truncate',
                     active
-                      ? 'bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A]'
-                      : 'text-[#75565B] dark:text-[#B89AA0]',
+                      ? 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626]'
+                      : 'text-[#71717A] dark:text-[#A1A1AA]',
                   ].join(' ')}
                 >
                   {opt.label}
@@ -339,7 +393,7 @@ export function ProfileEditView({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+          <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
             {t('profile.ageRangeLabel')}
           </span>
           <div className="grid grid-cols-2 gap-3">
@@ -373,11 +427,11 @@ export function ProfileEditView({
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="profile-bio-input"
-              className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]"
+              className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]"
             >
               {t('profile.bioLabel')}
             </label>
-            <span className="text-xs text-[#75565B] dark:text-[#B89AA0] tabular-nums">
+            <span className="text-xs text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
               {bio.length} / {MAX_BIO_LENGTH}
             </span>
           </div>
@@ -389,7 +443,7 @@ export function ProfileEditView({
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             disabled={saving}
-            className="w-full px-3.5 py-2.5 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] placeholder:text-[#75565B] dark:placeholder:text-[#B89AA0] border border-[#EEDCD6] dark:border-[#3B252A] focus:border-[#C83E4D] dark:focus:border-[#E05A68] focus:outline-none resize-none"
+            className="w-full px-3.5 py-2.5 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] placeholder:text-[#71717A] dark:placeholder:text-[#A1A1AA] border border-[#E4E4E7] dark:border-[#262626] focus:border-[#DC2636] dark:focus:border-[#E53945] focus:outline-none resize-none"
           />
           {fieldErrors.bio ? (
             <p className="text-xs text-[#9B1C2E] dark:text-[#F06475]">
@@ -398,38 +452,11 @@ export function ProfileEditView({
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]">
-              {t('profile.interestsLabel')}
-            </span>
-            <span className="text-xs text-[#75565B] dark:text-[#B89AA0] tabular-nums">
-              {interests.length} / {MAX_INTERESTS_PER_PROFILE}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {INTEREST_CATALOG.map((tag) => {
-              const selected = interests.includes(tag);
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => toggleInterest(tag)}
-                  aria-pressed={selected}
-                  disabled={saving}
-                  className={[
-                    'min-h-[38px] px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap',
-                    selected
-                      ? 'bg-[#C83E4D] text-[#FFFFFF] border-[#C83E4D] dark:bg-[#E05A68] dark:text-[#191012] dark:border-[#E05A68]'
-                      : 'bg-[#FFF8F5] dark:bg-[#191012] text-[#75565B] dark:text-[#B89AA0] border-[#EEDCD6] dark:border-[#3B252A] hover:text-[#2D1619] dark:hover:text-[#F7ECEE]',
-                  ].join(' ')}
-                >
-                  {t(`profile.interestTags.${tag}`)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <InterestPicker
+          value={interests}
+          onChange={setInterests}
+          disabled={saving}
+        />
       </Card>
 
       {fieldErrors.form ? (

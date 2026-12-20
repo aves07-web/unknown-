@@ -92,7 +92,7 @@ export function AnonymousSafetyDialogs({
         closeLabel={t('common.close')}
       >
         <div className="flex flex-col gap-4">
-          <p className="text-sm leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+          <p className="text-sm leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
             {t('anonymous.blockConfirmBody')}
           </p>
           {error ? (
@@ -132,12 +132,12 @@ export function AnonymousSafetyDialogs({
             onSubmit={(e) => void handleSubmitReport(e)}
             className="flex flex-col gap-3.5"
           >
-            <div className="rounded-[8px] border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFF8F5] dark:bg-[#191012] p-3 flex items-start gap-2.5">
+            <div className="rounded-[8px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#000000] p-3 flex items-start gap-2.5">
               <ShieldAlert
                 className="w-4 h-4 text-[#9B1C2E] dark:text-[#F06475] shrink-0 mt-0.5 stroke-[1.75]"
                 aria-hidden="true"
               />
-              <p className="text-xs leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+              <p className="text-xs leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                 {t('anonymous.reportPreservesNotice')}
               </p>
             </div>
@@ -145,7 +145,7 @@ export function AnonymousSafetyDialogs({
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="anon-report-reason"
-                className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]"
+                className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]"
               >
                 {t('anonymous.reportReasonOptionalLabel')}
               </label>
@@ -156,7 +156,7 @@ export function AnonymousSafetyDialogs({
                   setReason(e.target.value as SafetyReportReason)
                 }
                 disabled={busy}
-                className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A] focus:border-[#C83E4D] dark:focus:border-[#E05A68] focus:outline-none"
+                className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626] focus:border-[#DC2636] dark:focus:border-[#E53945] focus:outline-none"
               >
                 {REPORT_REASONS.map((r) => (
                   <option key={r} value={r}>
@@ -169,7 +169,7 @@ export function AnonymousSafetyDialogs({
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="anon-report-details"
-                className="text-xs font-medium text-[#2D1619] dark:text-[#F7ECEE]"
+                className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]"
               >
                 {t('anonymous.reportDetailsOptionalLabel')}
               </label>
@@ -181,7 +181,7 @@ export function AnonymousSafetyDialogs({
                 onChange={(e) => setDetails(e.target.value)}
                 placeholder={t('discover.reportDetailsPlaceholder')}
                 disabled={busy}
-                className="w-full px-3 py-2 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] placeholder:text-[#75565B] dark:placeholder:text-[#B89AA0] border border-[#EEDCD6] dark:border-[#3B252A] focus:border-[#C83E4D] dark:focus:border-[#E05A68] focus:outline-none resize-none"
+                className="w-full px-3 py-2 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] placeholder:text-[#71717A] dark:placeholder:text-[#A1A1AA] border border-[#E4E4E7] dark:border-[#262626] focus:border-[#DC2636] dark:focus:border-[#E53945] focus:outline-none resize-none"
               />
             </div>
 

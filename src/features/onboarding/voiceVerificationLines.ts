@@ -2,7 +2,7 @@ import { AppLocale } from '../../domain';
 
 const EN_VERIFICATION_LINES = [
   'My name is verified and I am opening my account today.',
-  'I confirm I am opening this UNKNOWN profile honestly today.',
+  'I confirm I am opening this Alap profile honestly today.',
   'This is my real voice verifying my new account.',
   'Today I am verifying my voice to open my profile safely.',
   'I promise to treat every person here with kindness and respect.',

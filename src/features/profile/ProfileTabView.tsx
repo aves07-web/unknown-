@@ -36,15 +36,20 @@ import { useAuth } from '../auth/AuthContext';
 import { revokeDevicePushAlerts } from '../notifications/pushService';
 import { buildAndDownloadUserData } from '../settings/dataExport';
 import { BlockListSheet } from './BlockListSheet';
+import { PhotoLightboxModal } from './PhotoLightboxModal';
 import { processProfilePhotoForUpload } from './photoPipeline';
 import { ProfileEditView } from './ProfileEditView';
-import { ProfileLayout } from './ProfileLayout';
+import { ProfileLayout, getVisibleProfileGridPhotos } from './ProfileLayout';
 
 export interface ProfileTabViewProps {
   onOpenSettings: () => void;
 }
 
-type UploadTarget = { kind: 'cover' } | { kind: 'avatar' };
+type UploadTarget =
+  | { kind: 'cover' }
+  | { kind: 'avatar' }
+  | { kind: 'gridAdd'; orderIndex: number }
+  | { kind: 'gridReplace'; photoId: string };
 
 export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
   const { locale, setLocale, t } = useI18n();
@@ -68,6 +73,7 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [blockListOpen, setBlockListOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoFeedback, setPhotoFeedback] = useState<{
@@ -183,6 +189,13 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
     }
   };
 
+  const refreshOwnProfileState = useCallback(async () => {
+    const refreshed = await profileRepo.getOwnPublicProfile();
+    if (refreshed) {
+      setProfile(refreshed);
+    }
+  }, [profileRepo]);
+
   const handleFileSelected = async (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
@@ -210,7 +223,7 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
           tone: 'neutral',
           text: `${t('profile.coverUpdated')} (${kb} KB · ${processed.width}×${processed.height})`,
         });
-      } else {
+      } else if (target.kind === 'avatar') {
         const updated = await profileRepo.uploadAvatarPhoto(
           processed.blob,
           processed.mimeType,
@@ -221,11 +234,79 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
           tone: 'neutral',
           text: `${t('profile.avatarUpdated')} (${kb} KB · ${processed.width}×${processed.height})`,
         });
+      } else if (target.kind === 'gridAdd') {
+        await profileRepo.uploadProfilePhoto(
+          processed.blob,
+          processed.mimeType,
+          target.orderIndex,
+          file.name
+        );
+        await refreshOwnProfileState();
+        setPhotoFeedback({
+          tone: 'neutral',
+          text: `${t('profile.photoAdded')} (${kb} KB · ${processed.width}×${processed.height})`,
+        });
+      } else {
+        await profileRepo.replaceProfilePhoto(
+          target.photoId,
+          processed.blob,
+          processed.mimeType,
+          file.name
+        );
+        await refreshOwnProfileState();
+        setPhotoFeedback({
+          tone: 'neutral',
+          text: `${t('profile.photoReplaced')} (${kb} KB · ${processed.width}×${processed.height})`,
+        });
       }
     } catch (err) {
       setPhotoFeedback({
         tone: 'error',
         text: isDomainError(err) ? err.message : t('profile.validationPhoto'),
+      });
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const handleDeleteGridPhoto = async (photoId: string) => {
+    setPhotoBusy(true);
+    setPhotoFeedback(null);
+    try {
+      await profileRepo.deleteProfilePhoto(photoId);
+      const refreshed = await profileRepo.getOwnPublicProfile();
+      if (refreshed) {
+        setProfile(refreshed);
+        const remainingCount = getVisibleProfileGridPhotos(refreshed, true).length;
+        if (remainingCount === 0) {
+          setLightboxIndex(null);
+        } else if (lightboxIndex !== null && lightboxIndex >= remainingCount) {
+          setLightboxIndex(remainingCount - 1);
+        }
+      } else {
+        setLightboxIndex(null);
+      }
+      setPhotoFeedback({ tone: 'neutral', text: t('profile.photoDeleted') });
+    } catch (err) {
+      setPhotoFeedback({
+        tone: 'error',
+        text: isDomainError(err) ? err.message : t('auth.genericError'),
+      });
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const handleCheckModeration = async (photoId: string) => {
+    setPhotoBusy(true);
+    setPhotoFeedback(null);
+    try {
+      await profileRepo.refreshPhotoModerationStatus(photoId);
+      await refreshOwnProfileState();
+    } catch (err) {
+      setPhotoFeedback({
+        tone: 'error',
+        text: isDomainError(err) ? err.message : t('auth.genericError'),
       });
     } finally {
       setPhotoBusy(false);
@@ -320,10 +401,10 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
 
   if (loading) {
     return (
-      <div className="flex flex-col gap-4">
-        <div className="-mx-4 -mt-5 h-[160px] bg-[#FCE4E6] dark:bg-[#3D1F25] border-b border-[#EEDCD6] dark:border-[#3B252A] animate-pulse" />
+      <div className="flex flex-col gap-4 pb-28">
+        <div className="-mx-4 -mt-5 h-[160px] bg-[#FCE4E6] dark:bg-[#3D1F25] border-b border-[#E4E4E7] dark:border-[#262626] animate-pulse" />
         <div className="-mt-16 flex justify-center">
-          <div className="w-24 h-24 rounded-full border-4 border-[#FFF8F5] dark:border-[#191012] bg-[#FBF0EC] dark:bg-[#2E1E22] animate-pulse" />
+          <div className="w-24 h-24 rounded-full border-4 border-[#FFFFFF] dark:border-[#000000] bg-[#F4F4F5] dark:bg-[#18181B] animate-pulse" />
         </div>
         <SkeletonRow lines={2} showAvatar={false} label={t('profile.loadingLabel')} />
         <SkeletonRow lines={3} showAvatar={false} label={t('profile.loadingLabel')} />
@@ -359,6 +440,7 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
   const blurPhotosEnabled = Boolean(
     profile.visibilitySettings.blurPhotosUntilMatched
   );
+  const gridPhotos = getVisibleProfileGridPhotos(profile, true);
 
   return (
     <>
@@ -374,13 +456,33 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
         profile={profile}
         isOwnProfile
         bleedClassName="-mx-4 -mt-5"
+        bottomClassName="pb-28"
         onOpenMenu={() => {
           setExportNotice(null);
           setMenuOpen(true);
         }}
-        onUploadSinglePhoto={() => triggerFileUpload({ kind: 'avatar' })}
+        onAddGridPhoto={(orderIndex) =>
+          triggerFileUpload({ kind: 'gridAdd', orderIndex })
+        }
+        onSelectGridPhoto={(index) => setLightboxIndex(index)}
         photoBusy={photoBusy}
         photoFeedback={photoFeedback}
+      />
+
+      <PhotoLightboxModal
+        open={lightboxIndex !== null}
+        photos={gridPhotos}
+        currentIndex={lightboxIndex ?? 0}
+        displayName={profile.displayName}
+        isOwnProfile
+        busy={photoBusy}
+        onChangeIndex={(next) => setLightboxIndex(next)}
+        onClose={() => setLightboxIndex(null)}
+        onReplacePhoto={(photoId) =>
+          triggerFileUpload({ kind: 'gridReplace', photoId })
+        }
+        onDeletePhoto={(photoId) => void handleDeleteGridPhoto(photoId)}
+        onCheckModeration={(photoId) => void handleCheckModeration(photoId)}
       />
 
       {/* Top-Right Profile & Account Menu Sheet */}
@@ -391,26 +493,26 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
         closeLabel={t('common.close')}
       >
         <div className="flex flex-col gap-4">
-          <div className="rounded-[12px] border border-[#EEDCD6] dark:border-[#3B252A] bg-[#FFF8F5] dark:bg-[#191012] divide-y divide-[#EEDCD6] dark:divide-[#3B252A] overflow-hidden">
+          <div className="rounded-[12px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#000000] divide-y divide-[#E4E4E7] dark:divide-[#262626] overflow-hidden">
             <button
               type="button"
               onClick={() => {
                 setMenuOpen(false);
                 setEditing(true);
               }}
-              className="w-full min-h-[48px] px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] transition-colors cursor-pointer"
+              className="w-full min-h-[48px] px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
             >
               <span className="flex items-center gap-3 min-w-0">
                 <Pencil
-                  className="w-4 h-4 shrink-0 text-[#C83E4D] dark:text-[#E05A68] stroke-[1.75]"
+                  className="w-4 h-4 shrink-0 text-[#DC2636] dark:text-[#E53945] stroke-[1.75]"
                   aria-hidden="true"
                 />
-                <span className="text-sm font-medium text-[#2D1619] dark:text-[#F7ECEE] truncate">
+                <span className="text-sm font-medium text-[#09090B] dark:text-[#FAFAFA] truncate">
                   {t('profile.editProfileButton')}
                 </span>
               </span>
               <ChevronRight
-                className="w-4 h-4 shrink-0 text-[#75565B] dark:text-[#B89AA0]"
+                className="w-4 h-4 shrink-0 text-[#71717A] dark:text-[#A1A1AA]"
                 aria-hidden="true"
               />
             </button>
@@ -420,10 +522,10 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
                 type="button"
                 disabled={photoBusy}
                 onClick={() => triggerFileUpload({ kind: 'cover' })}
-                className="flex-1 min-h-[44px] py-2 flex items-center gap-3 text-left text-sm font-medium text-[#2D1619] dark:text-[#F7ECEE] hover:text-[#C83E4D] dark:hover:text-[#E05A68] transition-colors cursor-pointer disabled:opacity-50"
+                className="flex-1 min-h-[44px] py-2 flex items-center gap-3 text-left text-sm font-medium text-[#09090B] dark:text-[#FAFAFA] hover:text-[#DC2636] dark:hover:text-[#E53945] transition-colors cursor-pointer disabled:opacity-50"
               >
                 <ImageIcon
-                  className="w-4 h-4 shrink-0 text-[#75565B] dark:text-[#B89AA0] stroke-[1.75]"
+                  className="w-4 h-4 shrink-0 text-[#71717A] dark:text-[#A1A1AA] stroke-[1.75]"
                   aria-hidden="true"
                 />
                 <span className="truncate">{t('profile.changeCoverPhoto')}</span>
@@ -445,10 +547,10 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
                 type="button"
                 disabled={photoBusy}
                 onClick={() => triggerFileUpload({ kind: 'avatar' })}
-                className="flex-1 min-h-[44px] py-2 flex items-center gap-3 text-left text-sm font-medium text-[#2D1619] dark:text-[#F7ECEE] hover:text-[#C83E4D] dark:hover:text-[#E05A68] transition-colors cursor-pointer disabled:opacity-50"
+                className="flex-1 min-h-[44px] py-2 flex items-center gap-3 text-left text-sm font-medium text-[#09090B] dark:text-[#FAFAFA] hover:text-[#DC2636] dark:hover:text-[#E53945] transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Camera
-                  className="w-4 h-4 shrink-0 text-[#75565B] dark:text-[#B89AA0] stroke-[1.75]"
+                  className="w-4 h-4 shrink-0 text-[#71717A] dark:text-[#A1A1AA] stroke-[1.75]"
                   aria-hidden="true"
                 />
                 <span className="truncate">{t('profile.changeAvatarPhoto')}</span>
@@ -471,19 +573,19 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
                 setMenuOpen(false);
                 setPrivacyOpen(true);
               }}
-              className="w-full min-h-[48px] px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] transition-colors cursor-pointer"
+              className="w-full min-h-[48px] px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
             >
               <span className="flex items-center gap-3 min-w-0">
                 <Shield
-                  className="w-4 h-4 shrink-0 text-[#75565B] dark:text-[#B89AA0] stroke-[1.75]"
+                  className="w-4 h-4 shrink-0 text-[#71717A] dark:text-[#A1A1AA] stroke-[1.75]"
                   aria-hidden="true"
                 />
-                <span className="text-sm font-medium text-[#2D1619] dark:text-[#F7ECEE] truncate">
+                <span className="text-sm font-medium text-[#09090B] dark:text-[#FAFAFA] truncate">
                   {t('profile.privacyMenuTitle')}
                 </span>
               </span>
               <ChevronRight
-                className="w-4 h-4 shrink-0 text-[#75565B] dark:text-[#B89AA0]"
+                className="w-4 h-4 shrink-0 text-[#71717A] dark:text-[#A1A1AA]"
                 aria-hidden="true"
               />
             </button>
@@ -494,19 +596,19 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
                 setMenuOpen(false);
                 onOpenSettings();
               }}
-              className="w-full min-h-[48px] px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[#FBF0EC] dark:hover:bg-[#2E1E22] transition-colors cursor-pointer"
+              className="w-full min-h-[48px] px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
             >
               <span className="flex items-center gap-3 min-w-0">
                 <Bell
-                  className="w-4 h-4 shrink-0 text-[#75565B] dark:text-[#B89AA0] stroke-[1.75]"
+                  className="w-4 h-4 shrink-0 text-[#71717A] dark:text-[#A1A1AA] stroke-[1.75]"
                   aria-hidden="true"
                 />
-                <span className="text-sm font-medium text-[#2D1619] dark:text-[#F7ECEE] truncate">
+                <span className="text-sm font-medium text-[#09090B] dark:text-[#FAFAFA] truncate">
                   {t('profile.notificationsAndBilling')}
                 </span>
               </span>
               <ChevronRight
-                className="w-4 h-4 shrink-0 text-[#75565B] dark:text-[#B89AA0]"
+                className="w-4 h-4 shrink-0 text-[#71717A] dark:text-[#A1A1AA]"
                 aria-hidden="true"
               />
             </button>
@@ -515,7 +617,7 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
           {/* Language & Theme */}
           <Card padding="md" className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#75565B] dark:text-[#B89AA0]">
+              <span className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
                 {t('settings.themeLabel')}
               </span>
               <div className="flex items-center gap-1.5">
@@ -536,8 +638,8 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
               </div>
             </div>
 
-            <div className="border-t border-[#EEDCD6] dark:border-[#3B252A] pt-3 flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#75565B] dark:text-[#B89AA0]">
+            <div className="border-t border-[#E4E4E7] dark:border-[#262626] pt-3 flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
                 {t('settings.languageLabel')}
               </span>
               <div className="flex items-center gap-1.5">
@@ -626,10 +728,10 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
           <Card padding="md" className="flex flex-col gap-3.5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex flex-col min-w-0">
-                <span className="text-sm font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+                <span className="text-sm font-medium text-[#09090B] dark:text-[#FAFAFA]">
                   {t('profile.discoverableLabel')}
                 </span>
-                <span className="text-xs text-[#75565B] dark:text-[#B89AA0]">
+                <span className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
                   {isDiscoverable
                     ? t('profile.discoverableActive')
                     : t('profile.discoverablePaused')}
@@ -647,11 +749,11 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
               </Button>
             </div>
 
-            <div className="border-t border-[#EEDCD6] dark:border-[#3B252A] pt-3 flex flex-col gap-2">
-              <span className="text-sm font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+            <div className="border-t border-[#E4E4E7] dark:border-[#262626] pt-3 flex flex-col gap-2">
+              <span className="text-sm font-medium text-[#09090B] dark:text-[#FAFAFA]">
                 {t('profile.photoVisibilityLabel')}
               </span>
-              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-[8px] bg-[#FFF8F5] dark:bg-[#191012] border border-[#EEDCD6] dark:border-[#3B252A]">
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-[8px] bg-[#FFFFFF] dark:bg-[#000000] border border-[#E4E4E7] dark:border-[#262626]">
                 {(['PUBLIC', 'MATCHED_ONLY'] as const).map((mode) => {
                   const active = photoVisibility === mode;
                   return (
@@ -664,8 +766,8 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
                       className={[
                         'min-h-[40px] px-2 rounded-[6px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
                         active
-                          ? 'bg-[#FFFFFF] dark:bg-[#24171A] text-[#2D1619] dark:text-[#F7ECEE] border border-[#EEDCD6] dark:border-[#3B252A]'
-                          : 'text-[#75565B] dark:text-[#B89AA0]',
+                          ? 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626]'
+                          : 'text-[#71717A] dark:text-[#A1A1AA]',
                       ].join(' ')}
                     >
                       {mode === 'PUBLIC'
@@ -676,18 +778,18 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
                 })}
               </div>
               {photoVisibility === 'MATCHED_ONLY' ? (
-                <p className="text-xs text-[#75565B] dark:text-[#B89AA0]">
+                <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
                   {t('profile.photoMatchedOnlyHint')}
                 </p>
               ) : null}
             </div>
 
-            <div className="border-t border-[#EEDCD6] dark:border-[#3B252A] pt-3 flex items-center justify-between gap-3">
+            <div className="border-t border-[#E4E4E7] dark:border-[#262626] pt-3 flex items-center justify-between gap-3">
               <div className="flex flex-col min-w-0 gap-0.5">
-                <span className="text-sm font-medium text-[#2D1619] dark:text-[#F7ECEE]">
+                <span className="text-sm font-medium text-[#09090B] dark:text-[#FAFAFA]">
                   {t('profile.blurPhotosLabel')}
                 </span>
-                <span className="text-xs leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+                <span className="text-xs leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
                   {t('profile.blurPhotosHint')}
                 </span>
               </div>
@@ -719,17 +821,17 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
           </Card>
 
           <Card padding="md" className="flex flex-col gap-2.5 text-xs">
-            <h3 className="text-sm font-semibold text-[#2D1619] dark:text-[#F7ECEE]">
+            <h3 className="text-sm font-semibold text-[#09090B] dark:text-[#FAFAFA]">
               {t('profile.isolationTitle')}
             </h3>
-            <p className="leading-relaxed text-[#75565B] dark:text-[#B89AA0]">
+            <p className="leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
               {t('profile.isolationBody')}
             </p>
-            <div className="border-t border-[#EEDCD6] dark:border-[#3B252A] pt-2.5 flex items-center justify-between gap-3">
-              <span className="text-[#75565B] dark:text-[#B89AA0]">
+            <div className="border-t border-[#E4E4E7] dark:border-[#262626] pt-2.5 flex items-center justify-between gap-3">
+              <span className="text-[#71717A] dark:text-[#A1A1AA]">
                 {t('profile.publicIdLabel')}
               </span>
-              <span className="font-mono text-[#2D1619] dark:text-[#F7ECEE]">
+              <span className="font-mono text-[#09090B] dark:text-[#FAFAFA]">
                 {profile.profileId}
               </span>
             </div>
@@ -749,13 +851,13 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
         closeLabel={t('common.close')}
       >
         <div className="flex flex-col gap-4">
-          <p className="text-sm leading-relaxed text-[#2D1619] dark:text-[#F7ECEE]">
+          <p className="text-sm leading-relaxed text-[#09090B] dark:text-[#FAFAFA]">
             {t('settings.deleteModalBody')}
           </p>
 
           <Card
             padding="md"
-            className="flex flex-col gap-2 text-xs text-[#75565B] dark:text-[#B89AA0]"
+            className="flex flex-col gap-2 text-xs text-[#71717A] dark:text-[#A1A1AA]"
           >
             <p>· {t('settings.deleteBulletSessions')}</p>
             <p>· {t('settings.deleteBulletProfile')}</p>

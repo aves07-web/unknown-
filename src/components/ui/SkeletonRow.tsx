@@ -21,22 +21,22 @@ export function SkeletonRow({
       {showAvatar ? (
         <div
           aria-hidden="true"
-          className="w-11 h-11 rounded-full shrink-0 bg-[#EEDCD6]/75 dark:bg-[#3B252A]"
+          className="w-11 h-11 rounded-full shrink-0 bg-[#E4E4E7]/75 dark:bg-[#262626]"
         />
       ) : null}
       <div className="flex-1 flex flex-col gap-2 min-w-0">
         <div
           aria-hidden="true"
-          className="h-3.5 w-2/5 rounded-[4px] bg-[#EEDCD6]/85 dark:bg-[#3B252A]"
+          className="h-3.5 w-2/5 rounded-[4px] bg-[#E4E4E7]/85 dark:bg-[#262626]"
         />
         <div
           aria-hidden="true"
-          className="h-3 w-4/5 rounded-[4px] bg-[#EEDCD6]/60 dark:bg-[#3B252A]/75"
+          className="h-3 w-4/5 rounded-[4px] bg-[#E4E4E7]/60 dark:bg-[#262626]/75"
         />
         {lines === 3 ? (
           <div
             aria-hidden="true"
-            className="h-3 w-3/5 rounded-[4px] bg-[#EEDCD6]/45 dark:bg-[#3B252A]/55"
+            className="h-3 w-3/5 rounded-[4px] bg-[#E4E4E7]/45 dark:bg-[#262626]/55"
           />
         ) : null}
       </div>
