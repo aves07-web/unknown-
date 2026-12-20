@@ -1,0 +1,91 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-outer: #f7ebe6;
+  --bg-canvas: #fff8f5;
+  --bg-surface: #ffffff;
+  --bg-subtle: #fbf0ec;
+  --text-primary: #2d1619;
+  --text-secondary: #75565b;
+  --border-hairline: #eedcd6;
+  --accent-primary: #c83e4d;
+  --accent-hover: #a62f3c;
+  --accent-tint: #fce4e6;
+  --signal-primary: #f5a623;
+  --signal-text: #2d1619;
+  --status-success: #246b45;
+  --status-warning: #7e5100;
+  --status-danger: #9b1c2e;
+  --chip-rose: #fce4e6;
+  --chip-peach: #fdebd9;
+  --chip-butter: #fff2cc;
+  --chip-lavender: #efe6fa;
+  --kb-inset: 0px;
+}
+
+.dark {
+  --bg-outer: #110a0c;
+  --bg-canvas: #191012;
+  --bg-surface: #24171a;
+  --bg-subtle: #2e1e22;
+  --text-primary: #f7ecee;
+  --text-secondary: #b89aa0;
+  --border-hairline: #3b252a;
+  --accent-primary: #e05a68;
+  --accent-hover: #c84553;
+  --accent-tint: #3d1f25;
+  --signal-primary: #ffb84d;
+  --signal-text: #2d1619;
+  --status-success: #6dd39c;
+  --status-warning: #ffd470;
+  --status-danger: #f06475;
+  --chip-rose: #3d1f25;
+  --chip-peach: #3d2a1e;
+  --chip-butter: #3b321a;
+  --chip-lavender: #302440;
+}
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-outer);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html[lang="bn"] {
+    font-family: 'Hind Siliguri', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-outer);
+    color: var(--text-primary);
+    overscroll-behavior-y: contain;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-x {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.keyboard-safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--kb-inset, 0px));
+}

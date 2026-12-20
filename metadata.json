@@ -1,0 +1,6 @@
+{
+  "name": "UNKNOWN",
+  "description": "Privacy-first dating and 15-minute preference-based anonymous introduction app launching in Bangladesh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
