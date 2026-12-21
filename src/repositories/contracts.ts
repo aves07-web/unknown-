@@ -90,7 +90,7 @@ export interface AuthRepository {
   ): UnsubscribeFn;
   signInWithEmail(input: EmailPasswordInput): Promise<PrivateIdentityDTO>;
   createAccountWithEmail(input: EmailPasswordInput): Promise<PrivateIdentityDTO>;
-  signInWithGoogle(): Promise<PrivateIdentityDTO>;
+  signInWithGoogle(): Promise<PrivateIdentityDTO | null>;
   getOnboardingDraft(): Promise<OnboardingDraftDTO | null>;
   saveOnboardingDraft(draft: OnboardingDraftDTO): Promise<void>;
   clearOnboardingDraft(): Promise<void>;

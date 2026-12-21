@@ -27,7 +27,7 @@ create table if not exists public.profiles (
   onboarding_draft jsonb,
   display_name text,
   age integer check (age is null or age >= 18),
-  gender text check (gender is null or gender in ('WOMAN', 'MAN', 'NON_BINARY', 'CUSTOM')),
+  gender text check (gender is null or gender in ('WOMAN', 'MAN', 'CUSTOM')),
   gender_custom text,
   interested_in text check (interested_in is null or interested_in in ('WOMEN', 'MEN', 'EVERYONE')),
   intention text check (intention is null or intention in ('SERIOUS', 'CASUAL', 'NEW_FRIENDS', 'FIGURING_IT_OUT')),

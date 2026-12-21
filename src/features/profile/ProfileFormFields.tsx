@@ -63,8 +63,8 @@ export function IdentityFormSection({
         <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
           {t('profile.genderLabel')}
         </span>
-        <div className="grid grid-cols-2 gap-2">
-          {(['WOMAN', 'MAN', 'NON_BINARY', 'CUSTOM'] as const).map((opt) => {
+        <div className="grid grid-cols-3 gap-2">
+          {(['WOMAN', 'MAN', 'CUSTOM'] as const).map((opt) => {
             const active = gender === opt;
             return (
               <button

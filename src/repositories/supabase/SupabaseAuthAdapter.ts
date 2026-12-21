@@ -26,13 +26,18 @@ import {
   UnsubscribeFn,
 } from '../contracts';
 import {
+  OWN_PROFILE_COLUMNS,
+  SupabaseProfileRow,
   blobToDataUrl,
+  defaultAnonymousPreferences,
   defaultDiscoveryPreferences,
-  ensureOwnProfileRow,
+  defaultPrivacySettings,
+  fetchOwnProfileRow,
+  generatePublicProfileId,
+  mapAuthUserToPendingIdentity,
   mapRowToPrivateIdentity,
   mapRowToPublicProfile,
   mapSupabaseError,
-  requireAuthenticatedOwnRow,
 } from './supabaseHelpers';
 
 const REQUIRED_CONSENTS: ConsentType[] = [
@@ -52,6 +57,18 @@ export class SupabaseAuthAdapter implements AuthRepository {
     }
   }
 
+  private async resolveIdentityFromSessionUser(
+    user: NonNullable<
+      Awaited<ReturnType<NonNullable<typeof supabase>['auth']['getSession']>>['data']['session']
+    >['user']
+  ): Promise<PrivateIdentityDTO> {
+    const client = requireSupabase();
+    const row = await fetchOwnProfileRow(client, user);
+    return row
+      ? mapRowToPrivateIdentity(row, user)
+      : mapAuthUserToPendingIdentity(user);
+  }
+
   async getCurrentIdentity(): Promise<PrivateIdentityDTO | null> {
     if (!isSupabaseConfigured || !supabase) {
       return null;
@@ -64,8 +81,7 @@ export class SupabaseAuthAdapter implements AuthRepository {
       if (error || !session?.user) {
         return null;
       }
-      const row = await ensureOwnProfileRow(supabase, session.user);
-      return mapRowToPrivateIdentity(row, session.user);
+      return await this.resolveIdentityFromSessionUser(session.user);
     } catch {
       return null;
     }
@@ -80,8 +96,8 @@ export class SupabaseAuthAdapter implements AuthRepository {
         data: { session },
       } = await supabase.auth.getSession();
       if (!session?.user) return null;
-      const row = await ensureOwnProfileRow(supabase, session.user);
-      if (!row.onboarding_complete && row.account_status !== 'ACTIVE') {
+      const row = await fetchOwnProfileRow(supabase, session.user);
+      if (!row || (!row.onboarding_complete && row.account_status !== 'ACTIVE')) {
         return null;
       }
       return mapRowToPublicProfile(row, { viewerIsOwner: true });
@@ -108,9 +124,15 @@ export class SupabaseAuthAdapter implements AuthRepository {
         listener(null);
         return;
       }
-      void ensureOwnProfileRow(client, session.user)
-        .then((row) => listener(mapRowToPrivateIdentity(row, session.user)))
-        .catch(() => listener(null));
+      void fetchOwnProfileRow(client, session.user)
+        .then((row) =>
+          listener(
+            row
+              ? mapRowToPrivateIdentity(row, session.user)
+              : mapAuthUserToPendingIdentity(session.user)
+          )
+        )
+        .catch(() => listener(mapAuthUserToPendingIdentity(session.user)));
     });
 
     return () => {
@@ -143,8 +165,7 @@ export class SupabaseAuthAdapter implements AuthRepository {
       );
     }
 
-    const row = await ensureOwnProfileRow(client, data.user);
-    const identity = mapRowToPrivateIdentity(row, data.user);
+    const identity = await this.resolveIdentityFromSessionUser(data.user);
     this.emit(identity);
     return identity;
   }
@@ -177,20 +198,23 @@ export class SupabaseAuthAdapter implements AuthRepository {
       );
     }
 
-    const row = await ensureOwnProfileRow(client, data.user);
-    const identity = mapRowToPrivateIdentity(row, data.user);
+    const identity = await this.resolveIdentityFromSessionUser(data.user);
     this.emit(identity);
     return identity;
   }
 
-  async signInWithGoogle(): Promise<PrivateIdentityDTO> {
-    const client = requireSupabase();
-    const redirectTo =
-      typeof window !== 'undefined' ? window.location.origin : undefined;
+  async signInWithGoogle(): Promise<PrivateIdentityDTO | null> {
+    if (import.meta.env.VITE_API_PROVIDER !== 'supabase') {
+      throw new DomainError(
+        DomainErrorCode.FORBIDDEN,
+        'Supabase Google sign-in is only enabled when VITE_API_PROVIDER is set to supabase.'
+      );
+    }
 
+    const client = requireSupabase();
     const { error } = await client.auth.signInWithOAuth({
       provider: 'google',
-      options: redirectTo ? { redirectTo } : undefined,
+      options: { redirectTo: window.location.origin },
     });
 
     if (error) {
@@ -201,14 +225,11 @@ export class SupabaseAuthAdapter implements AuthRepository {
       data: { session },
     } = await client.auth.getSession();
     if (!session?.user) {
-      throw new DomainError(
-        DomainErrorCode.UNAUTHENTICATED,
-        'Redirecting to Google sign-in...'
-      );
+      // Browser OAuth redirect is in progress; auth state updates on return.
+      return null;
     }
 
-    const row = await ensureOwnProfileRow(client, session.user);
-    const identity = mapRowToPrivateIdentity(row, session.user);
+    const identity = await this.resolveIdentityFromSessionUser(session.user);
     this.emit(identity);
     return identity;
   }
@@ -216,13 +237,55 @@ export class SupabaseAuthAdapter implements AuthRepository {
   async getOnboardingDraft(): Promise<OnboardingDraftDTO | null> {
     if (!isSupabaseConfigured || !supabase) return null;
     try {
-      const { user, row } = await requireAuthenticatedOwnRow(supabase);
-      if (row.onboarding_draft) {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session?.user) return null;
+
+      const row = await fetchOwnProfileRow(supabase, session.user);
+      if (row?.onboarding_draft) {
         return row.onboarding_draft;
       }
       if (typeof window !== 'undefined') {
-        const raw = window.localStorage.getItem(`${LOCAL_DRAFT_PREFIX}${user.id}`);
-        return raw ? (JSON.parse(raw) as OnboardingDraftDTO) : null;
+        const raw = window.localStorage.getItem(
+          `${LOCAL_DRAFT_PREFIX}${session.user.id}`
+        );
+        if (raw) {
+          return JSON.parse(raw) as OnboardingDraftDTO;
+        }
+      }
+
+      const meta = session.user.user_metadata as
+        | { full_name?: unknown; name?: unknown }
+        | undefined;
+      const rawName =
+        typeof meta?.full_name === 'string'
+          ? meta.full_name
+          : typeof meta?.name === 'string'
+            ? meta.name
+            : '';
+      const suggestedName = rawName.trim().slice(0, 24);
+      if (suggestedName.length >= 2) {
+        return {
+          uid: session.user.id,
+          step: 1,
+          displayName: suggestedName,
+          dob: '',
+          termsAccepted: false,
+          privacyAccepted: false,
+          standardsAccepted: false,
+          gender: 'WOMAN',
+          genderCustom: '',
+          interestedIn: 'EVERYONE',
+          location: 'Dhaka',
+          intention: 'SERIOUS',
+          bio: '',
+          interests: [],
+          avatarPhoto: null,
+          coverPhoto: null,
+          galleryPhotos: [],
+          updatedAtIso: new Date().toISOString(),
+        };
       }
       return null;
     } catch {
@@ -232,17 +295,26 @@ export class SupabaseAuthAdapter implements AuthRepository {
 
   async saveOnboardingDraft(draft: OnboardingDraftDTO): Promise<void> {
     const client = requireSupabase();
-    const { user } = await requireAuthenticatedOwnRow(client);
+    const {
+      data: { session },
+    } = await client.auth.getSession();
+    if (!session?.user) {
+      throw new DomainError(
+        DomainErrorCode.UNAUTHENTICATED,
+        'Please sign in to continue.'
+      );
+    }
+
     const normalizedDraft: OnboardingDraftDTO = {
       ...draft,
-      uid: user.id,
+      uid: session.user.id,
       updatedAtIso: new Date().toISOString(),
     };
 
     if (typeof window !== 'undefined') {
       try {
         window.localStorage.setItem(
-          `${LOCAL_DRAFT_PREFIX}${user.id}`,
+          `${LOCAL_DRAFT_PREFIX}${session.user.id}`,
           JSON.stringify(normalizedDraft)
         );
       } catch {
@@ -250,38 +322,59 @@ export class SupabaseAuthAdapter implements AuthRepository {
       }
     }
 
-    const { error } = await client
-      .from('profiles')
-      .update({
-        onboarding_draft: normalizedDraft,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', user.id);
+    const existingRow = await fetchOwnProfileRow(client, session.user);
+    if (existingRow) {
+      const { error } = await client
+        .from('profiles')
+        .update({
+          onboarding_draft: normalizedDraft,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', session.user.id);
 
-    if (error) {
-      throw mapSupabaseError(error);
+      if (error) {
+        throw mapSupabaseError(error);
+      }
     }
   }
 
   async clearOnboardingDraft(): Promise<void> {
     const client = requireSupabase();
-    const { user } = await requireAuthenticatedOwnRow(client);
+    const {
+      data: { session },
+    } = await client.auth.getSession();
+    if (!session?.user) return;
 
     if (typeof window !== 'undefined') {
-      window.localStorage.removeItem(`${LOCAL_DRAFT_PREFIX}${user.id}`);
+      window.localStorage.removeItem(`${LOCAL_DRAFT_PREFIX}${session.user.id}`);
     }
 
-    await client
-      .from('profiles')
-      .update({ onboarding_draft: null, updated_at: new Date().toISOString() })
-      .eq('id', user.id);
+    const existingRow = await fetchOwnProfileRow(client, session.user);
+    if (existingRow) {
+      await client
+        .from('profiles')
+        .update({ onboarding_draft: null, updated_at: new Date().toISOString() })
+        .eq('id', session.user.id);
+    }
   }
 
   async completeAgeAndConsents(
     input: AgeAndConsentInput
   ): Promise<PrivateIdentityDTO> {
     const client = requireSupabase();
-    const { user, row } = await requireAuthenticatedOwnRow(client);
+    const {
+      data: { session },
+      error: sessionError,
+    } = await client.auth.getSession();
+    if (sessionError || !session?.user) {
+      throw new DomainError(
+        DomainErrorCode.UNAUTHENTICATED,
+        'Please sign in to continue.'
+      );
+    }
+
+    const user = session.user;
+    const row = await fetchOwnProfileRow(client, user);
 
     const computedAge = assertAtLeast18(input.dateOfBirthIso);
 
@@ -333,19 +426,19 @@ export class SupabaseAuthAdapter implements AuthRepository {
 
     const displayName = input.displayName?.trim()
       ? validatePseudonym(input.displayName)
-      : row.display_name?.trim() || 'New Member';
-    const gender = input.gender ?? row.gender ?? 'NON_BINARY';
+      : row?.display_name?.trim() || 'New Member';
+    const gender = input.gender ?? row?.gender ?? 'WOMAN';
     const genderCustom =
       gender === 'CUSTOM'
-        ? input.genderCustom?.trim() || row.gender_custom || undefined
+        ? input.genderCustom?.trim() || row?.gender_custom || undefined
         : undefined;
-    const interestedIn = input.interestedIn ?? row.interested_in ?? 'EVERYONE';
-    const location = input.location?.trim() || row.location || input.city || 'Dhaka';
+    const interestedIn = input.interestedIn ?? row?.interested_in ?? 'EVERYONE';
+    const location = input.location?.trim() || row?.location || input.city || 'Dhaka';
     const city = input.city ?? resolveBangladeshCity(location);
     const bio =
-      input.bio !== undefined ? validateBio(input.bio) : row.bio ?? '';
+      input.bio !== undefined ? validateBio(input.bio) : row?.bio ?? '';
     const interests = sanitizeInterestsList(
-      input.interests ?? row.interests ?? []
+      input.interests ?? row?.interests ?? []
     );
 
     const [avatarDataUrl, coverDataUrl, galleryDataUrls] = await Promise.all([
@@ -360,7 +453,7 @@ export class SupabaseAuthAdapter implements AuthRepository {
 
     const now = new Date().toISOString();
     const consentTimestamps: Partial<Record<ConsentType, string>> = {
-      ...(row.consent_timestamps ?? {}),
+      ...(row?.consent_timestamps ?? {}),
     };
     const consents: ConsentRecord[] = [];
     for (const type of input.acceptedConsents) {
@@ -372,7 +465,7 @@ export class SupabaseAuthAdapter implements AuthRepository {
       });
     }
 
-    const existingGallery = Array.isArray(row.gallery_photos)
+    const existingGallery = Array.isArray(row?.gallery_photos)
       ? row.gallery_photos
       : [];
     const newGallery: ProfilePhotoDTO[] = galleryDataUrls.map((url, idx) => ({
@@ -387,7 +480,7 @@ export class SupabaseAuthAdapter implements AuthRepository {
 
     const nextPrefs = defaultDiscoveryPreferences(
       {
-        ...(row.discovery_preferences ?? {}),
+        ...(row?.discovery_preferences ?? {}),
         interestedIn,
         cities: [city],
       },
@@ -395,38 +488,46 @@ export class SupabaseAuthAdapter implements AuthRepository {
       interestedIn
     );
 
-    const updatePayload = {
-      email: row.email ?? user.email ?? null,
+    const upsertPayload = {
+      id: user.id,
+      public_profile_id: row?.public_profile_id ?? generatePublicProfileId(),
+      email: row?.email ?? user.email ?? null,
+      phone: row?.phone ?? user.phone ?? null,
+      role: row?.role ?? 'USER',
       date_of_birth: input.dateOfBirthIso,
       account_status: 'ACTIVE',
       is_18_plus_verified: true,
       onboarding_complete: true,
       consents,
       consent_timestamps: consentTimestamps,
+      privacy_settings: row?.privacy_settings ?? defaultPrivacySettings(),
+      discovery_preferences: nextPrefs,
+      anonymous_preferences:
+        row?.anonymous_preferences ??
+        defaultAnonymousPreferences(undefined, interestedIn),
       display_name: displayName,
       age: computedAge,
       gender,
       gender_custom: genderCustom ?? null,
       interested_in: interestedIn,
-      intention: input.intention ?? row.intention ?? null,
+      intention: input.intention ?? row?.intention ?? null,
       city,
       location,
       bio,
       interests,
-      avatar_url: avatarDataUrl ?? row.avatar_url ?? null,
-      cover_photo_url: coverDataUrl ?? row.cover_photo_url ?? null,
+      avatar_url: avatarDataUrl ?? row?.avatar_url ?? null,
+      cover_photo_url: coverDataUrl ?? row?.cover_photo_url ?? null,
       gallery_photos: resolvedGallery,
-      discovery_preferences: nextPrefs,
       onboarding_draft: null,
+      created_at: row?.created_at ?? now,
       updated_at: now,
     };
 
     const { data: updatedRow, error } = await client
       .from('profiles')
-      .update(updatePayload)
-      .eq('id', user.id)
-      .select()
-      .single();
+      .upsert(upsertPayload, { onConflict: 'id' })
+      .select(OWN_PROFILE_COLUMNS)
+      .single<SupabaseProfileRow>();
 
     if (error || !updatedRow) {
       throw mapSupabaseError(

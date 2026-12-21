@@ -357,7 +357,6 @@
     "genderOptions": {
       "WOMAN": "নারী",
       "MAN": "পুরুষ",
-      "NON_BINARY": "নন-বাইনারি",
       "CUSTOM": "কাস্টম"
     },
     "lookingForOptions": {

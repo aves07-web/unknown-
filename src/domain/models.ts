@@ -8,7 +8,7 @@ export enum DataClassification {
 
 export type AppLocale = 'en' | 'bn';
 
-export type GenderIdentity = 'WOMAN' | 'MAN' | 'NON_BINARY' | 'CUSTOM';
+export type GenderIdentity = 'WOMAN' | 'MAN' | 'CUSTOM';
 
 export type InterestPreference = 'WOMEN' | 'MEN' | 'EVERYONE';
 

@@ -112,8 +112,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     const next = await repo.signInWithGoogle();
-    setIdentity(next);
-    await syncDerivedSnapshots(next);
+    if (next) {
+      setIdentity(next);
+      await syncDerivedSnapshots(next);
+    }
   }, [repo, syncDerivedSnapshots]);
 
   const getOnboardingDraft = useCallback(async () => {

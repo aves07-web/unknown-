@@ -357,7 +357,6 @@
     "genderOptions": {
       "WOMAN": "Woman",
       "MAN": "Man",
-      "NON_BINARY": "Non-binary",
       "CUSTOM": "Custom"
     },
     "lookingForOptions": {

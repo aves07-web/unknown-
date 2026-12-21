@@ -249,6 +249,37 @@ export function mapRowToPrivateIdentity(
   };
 }
 
+export function mapAuthUserToPendingIdentity(user: User): PrivateIdentityDTO {
+  const nowIso = new Date().toISOString();
+  return {
+    uid: user.id,
+    role: 'USER',
+    publicProfileId: null,
+    email: user.email ?? null,
+    phone: user.phone ?? null,
+    dateOfBirth: null,
+    birthdate: null,
+    accountStatus: 'PENDING_AGE_CONSENT',
+    is18PlusVerified: false,
+    onboardingCompleted: false,
+    onboardingComplete: false,
+    consentTimestamps: {},
+    consents: [],
+    ageAssurance: {
+      tier: 'SELF_DECLARED_DOB',
+      verified18Plus: false,
+      requiresStrongerAssuranceBeforeStoreLaunch: true,
+      storeComplianceNote:
+        'Play Age Signals / App Store age-range assurance hook required before public launch.',
+    },
+    activeSessions: [buildCurrentDeviceSession(user.created_at ?? nowIso)],
+    sessionEpoch: 1,
+    privacySettings: defaultPrivacySettings(),
+    createdAt: user.created_at ?? nowIso,
+    updatedAt: nowIso,
+  };
+}
+
 export function mapRowToPublicProfile(
   row: SupabaseProfileRow,
   options?: { stripPhotos?: boolean; viewerIsOwner?: boolean }
@@ -281,7 +312,7 @@ export function mapRowToPublicProfile(
       typeof row.age === 'number' && Number.isFinite(row.age)
         ? Math.max(18, row.age)
         : 18,
-    gender: row.gender ?? 'NON_BINARY',
+    gender: row.gender ?? 'WOMAN',
     genderCustom: row.gender_custom ?? undefined,
     interestedIn: row.interested_in ?? 'EVERYONE',
     intention: row.intention ?? undefined,
@@ -308,10 +339,10 @@ export function mapRowToPublicProfile(
   };
 }
 
-export async function ensureOwnProfileRow(
+export async function fetchOwnProfileRow(
   client: SupabaseClient,
   user: User
-): Promise<SupabaseProfileRow> {
+): Promise<SupabaseProfileRow | null> {
   const { data: existing, error: fetchError } = await client
     .from('profiles')
     .select(OWN_PROFILE_COLUMNS)
@@ -321,6 +352,14 @@ export async function ensureOwnProfileRow(
   if (fetchError) {
     throw mapSupabaseError(fetchError);
   }
+  return existing ?? null;
+}
+
+export async function ensureOwnProfileRow(
+  client: SupabaseClient,
+  user: User
+): Promise<SupabaseProfileRow> {
+  const existing = await fetchOwnProfileRow(client, user);
   if (existing) {
     return existing;
   }

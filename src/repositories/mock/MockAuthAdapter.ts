@@ -614,7 +614,7 @@ export class MockAuthAdapter implements AuthRepository {
     const displayName = input.displayName?.trim()
       ? validatePseudonym(input.displayName)
       : 'New Member';
-    const gender = input.gender ?? 'NON_BINARY';
+    const gender = input.gender ?? 'WOMAN';
     const genderCustom =
       gender === 'CUSTOM' ? input.genderCustom?.trim() || undefined : undefined;
     const interestedIn = input.interestedIn ?? 'EVERYONE';

@@ -23,6 +23,8 @@ export function AuthScreen() {
   const [passwordError, setPasswordError] = useState<string | undefined>();
   const [formError, setFormError] = useState<string | undefined>();
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
+  const isBusy = submitting || googleSubmitting;
 
   const handleModeSwitch = (nextMode: AuthMode) => {
     setMode(nextMode);
@@ -86,13 +88,17 @@ export function AuthScreen() {
 
   const handleGoogle = async () => {
     setFormError(undefined);
-    setSubmitting(true);
+    setGoogleSubmitting(true);
     try {
       await signInWithGoogle();
-    } catch {
-      setFormError(t('auth.genericError'));
+    } catch (err) {
+      if (isDomainError(err)) {
+        setFormError(err.message);
+      } else {
+        setFormError(t('auth.genericError'));
+      }
     } finally {
-      setSubmitting(false);
+      setGoogleSubmitting(false);
     }
   };
 
@@ -151,7 +157,7 @@ export function AuthScreen() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             errorText={emailError}
-            disabled={submitting}
+            disabled={isBusy}
           />
 
           <Input
@@ -162,7 +168,7 @@ export function AuthScreen() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             errorText={passwordError}
-            disabled={submitting}
+            disabled={isBusy}
           />
 
           {formError ? (
@@ -179,6 +185,7 @@ export function AuthScreen() {
             variant="primary"
             fullWidth
             loading={submitting}
+            disabled={googleSubmitting}
           >
             {mode === 'signin'
               ? t('auth.submitSignIn')
@@ -195,12 +202,36 @@ export function AuthScreen() {
         </div>
 
         <Button
+          type="button"
           variant="secondary"
           fullWidth
+          loading={googleSubmitting}
           disabled={submitting}
           onClick={() => void handleGoogle()}
         >
-          {t('auth.googleButton')}
+          <svg
+            className="w-4 h-4 shrink-0"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              fill="#4285F4"
+              d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65Z"
+            />
+            <path
+              fill="#34A853"
+              d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3c-1.07.72-2.44 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.09A12 12 0 0 0 12 24Z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M5.27 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.28V6.63H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.37l4-3.09Z"
+            />
+            <path
+              fill="#EA4335"
+              d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.27 6.63l4 3.09c.95-2.85 3.6-4.96 6.73-4.96Z"
+            />
+          </svg>
+          <span>{t('auth.googleButton')}</span>
         </Button>
       </Card>
     </div>
