@@ -5,10 +5,13 @@ import {
   DomainError,
   DomainErrorCode,
   MAX_COMPRESSED_PHOTO_BYTES,
+  MAX_PHOTOS_PER_PROFILE,
+  OnboardingDraftDTO,
   PrivateIdentityDTO,
   PublicProfileDTO,
   resolveBangladeshCity,
   sanitizeInterestsList,
+  validateBio,
   validateEmail,
   validatePassword,
   validatePseudonym,
@@ -160,6 +163,7 @@ export class FirebaseAuthAdapter implements AuthRepository {
         accountStatus: 'PENDING_AGE_CONSENT',
         is18PlusVerified: false,
         onboardingCompleted: false,
+        onboardingComplete: false,
         consentTimestamps: {},
         consents: [],
         ageAssurance: {
@@ -211,6 +215,7 @@ export class FirebaseAuthAdapter implements AuthRepository {
       accountStatus: 'PENDING_AGE_CONSENT',
       is18PlusVerified: false,
       onboardingCompleted: false,
+      onboardingComplete: false,
       consentTimestamps: {},
       consents: [],
       ageAssurance: {
@@ -235,6 +240,44 @@ export class FirebaseAuthAdapter implements AuthRepository {
     };
     await bridge.writePrivateIdentity(uid, identity);
     return identity;
+  }
+
+  private getDraftStorageKey(uid: string): string {
+    return `alap_firebase_onboarding_draft_${uid}`;
+  }
+
+  async getOnboardingDraft(): Promise<OnboardingDraftDTO | null> {
+    const uid = this.bridge?.getCurrentUid();
+    if (!uid || typeof window === 'undefined') return null;
+    try {
+      const raw = window.localStorage.getItem(this.getDraftStorageKey(uid));
+      return raw ? (JSON.parse(raw) as OnboardingDraftDTO) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async saveOnboardingDraft(draft: OnboardingDraftDTO): Promise<void> {
+    const uid = this.bridge?.getCurrentUid() ?? draft.uid;
+    if (!uid || typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(
+        this.getDraftStorageKey(uid),
+        JSON.stringify({ ...draft, uid, updatedAtIso: new Date().toISOString() })
+      );
+    } catch {
+      // Ignore storage quota errors cleanly
+    }
+  }
+
+  async clearOnboardingDraft(): Promise<void> {
+    const uid = this.bridge?.getCurrentUid();
+    if (!uid || typeof window === 'undefined') return;
+    try {
+      window.localStorage.removeItem(this.getDraftStorageKey(uid));
+    } catch {
+      // Ignore storage error
+    }
   }
 
   async completeAgeAndConsents(
@@ -267,6 +310,18 @@ export class FirebaseAuthAdapter implements AuthRepository {
         { field: 'photo' }
       );
     }
+    for (const item of (input.galleryPhotoBlobs ?? []).slice(
+      0,
+      MAX_PHOTOS_PER_PROFILE
+    )) {
+      if (item.blob.size >= MAX_COMPRESSED_PHOTO_BYTES) {
+        throw new DomainError(
+          DomainErrorCode.VALIDATION_ERROR,
+          'Each gallery photo must be strictly under 500 KB.',
+          { field: 'photo' }
+        );
+      }
+    }
     for (const req of REQUIRED_CONSENTS) {
       if (!input.acceptedConsents.includes(req)) {
         throw new DomainError(
@@ -296,6 +351,7 @@ export class FirebaseAuthAdapter implements AuthRepository {
     const interestedIn = input.interestedIn ?? 'EVERYONE';
     const location = input.location?.trim() || input.city || 'Dhaka';
     const city = input.city ?? resolveBangladeshCity(location);
+    const bio = input.bio !== undefined ? validateBio(input.bio) : '';
     const interests = sanitizeInterestsList(input.interests ?? []);
 
     const updatedIdentity: PrivateIdentityDTO = {
@@ -334,7 +390,7 @@ export class FirebaseAuthAdapter implements AuthRepository {
       intention: input.intention,
       city,
       location,
-      bio: '',
+      bio,
       interests,
       prompts: [],
       galleryPhotos: [],
@@ -346,6 +402,7 @@ export class FirebaseAuthAdapter implements AuthRepository {
       lastActiveBucket: 'RECENT',
     });
 
+    await this.clearOnboardingDraft();
     return updatedIdentity;
   }
 

@@ -5,6 +5,8 @@ import {
   DomainError,
   DomainErrorCode,
   MAX_COMPRESSED_PHOTO_BYTES,
+  MAX_PHOTOS_PER_PROFILE,
+  OnboardingDraftDTO,
   PrivateIdentityDTO,
   PublicProfileDTO,
   validateEmail,
@@ -151,6 +153,62 @@ export class SpringBootAuthAdapter implements AuthRepository {
     );
   }
 
+  async getOnboardingDraft(): Promise<OnboardingDraftDTO | null> {
+    if (this.client.getAccessToken()) {
+      try {
+        return await this.client.request<OnboardingDraftDTO | null>(
+          '/api/v1/auth/onboarding/draft',
+          { method: 'GET' }
+        );
+      } catch {
+        // Fall back to local draft storage if endpoint unavailable
+      }
+    }
+    const uid = this.client.getCurrentIdentitySnapshot()?.uid;
+    if (!uid || typeof window === 'undefined') return null;
+    try {
+      const raw = window.localStorage.getItem(`alap_sb_onboarding_draft_${uid}`);
+      return raw ? (JSON.parse(raw) as OnboardingDraftDTO) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async saveOnboardingDraft(draft: OnboardingDraftDTO): Promise<void> {
+    const uid = this.client.getCurrentIdentitySnapshot()?.uid ?? draft.uid;
+    if (uid && typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(
+          `alap_sb_onboarding_draft_${uid}`,
+          JSON.stringify({ ...draft, uid, updatedAtIso: new Date().toISOString() })
+        );
+      } catch {
+        // Ignore storage error
+      }
+    }
+    if (this.client.getAccessToken()) {
+      try {
+        await this.client.request<void>('/api/v1/auth/onboarding/draft', {
+          method: 'PUT',
+          body: JSON.stringify(draft),
+        });
+      } catch {
+        // Graceful fallback already persisted locally
+      }
+    }
+  }
+
+  async clearOnboardingDraft(): Promise<void> {
+    const uid = this.client.getCurrentIdentitySnapshot()?.uid;
+    if (uid && typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem(`alap_sb_onboarding_draft_${uid}`);
+      } catch {
+        // Ignore storage error
+      }
+    }
+  }
+
   async completeAgeAndConsents(
     input: AgeAndConsentInput
   ): Promise<PrivateIdentityDTO> {
@@ -185,8 +243,25 @@ export class SpringBootAuthAdapter implements AuthRepository {
       }
     }
 
-    if (input.profilePhotoBlob || input.coverPhotoBlob) {
-      // Send multipart/form-data payload to /api/v1/auth/onboarding.
+    const galleryInput = (input.galleryPhotoBlobs ?? []).slice(
+      0,
+      MAX_PHOTOS_PER_PROFILE
+    );
+    for (const item of galleryInput) {
+      if (item.blob.size >= MAX_COMPRESSED_PHOTO_BYTES) {
+        throw new DomainError(
+          DomainErrorCode.VALIDATION_ERROR,
+          'Each gallery photo must be strictly under 500 KB.',
+          { field: 'photo' }
+        );
+      }
+    }
+
+    if (
+      input.profilePhotoBlob ||
+      input.coverPhotoBlob ||
+      galleryInput.length > 0
+    ) {
       const formData = new FormData();
       if (input.profilePhotoBlob) {
         formData.append(
@@ -202,6 +277,13 @@ export class SpringBootAuthAdapter implements AuthRepository {
           input.coverPhotoFilename || 'cover.webp'
         );
       }
+      galleryInput.forEach((item, idx) => {
+        formData.append(
+          'gallery_photos',
+          item.blob,
+          item.filename || `gallery_${idx}.webp`
+        );
+      });
       if (input.voiceAudioBlob) {
         formData.append(
           'voice_audio',
@@ -222,6 +304,7 @@ export class SpringBootAuthAdapter implements AuthRepository {
       if (input.location) formData.append('location', input.location);
       if (input.city) formData.append('city', input.city);
       if (input.intention) formData.append('intention', input.intention);
+      if (input.bio) formData.append('bio', input.bio);
       if (input.interests) {
         formData.append('interests', JSON.stringify(input.interests));
       }
@@ -234,6 +317,7 @@ export class SpringBootAuthAdapter implements AuthRepository {
         }
       );
       this.client.setIdentity(identity);
+      await this.clearOnboardingDraft();
       return identity;
     }
 
@@ -245,6 +329,7 @@ export class SpringBootAuthAdapter implements AuthRepository {
       }
     );
     this.client.setIdentity(identity);
+    await this.clearOnboardingDraft();
     return identity;
   }
 

@@ -297,7 +297,9 @@ export function SettingsSheet({
       ? t('settings.providerFirebase')
       : health?.provider === 'springboot'
         ? t('settings.providerSpringboot')
-        : t('settings.providerMock');
+        : health?.provider === 'supabase'
+          ? t('settings.providerSupabase')
+          : t('settings.providerMock');
 
   const notificationItems: Array<{
     key: 'newMatches' | 'newMessages' | 'anonymousSessionAlerts';

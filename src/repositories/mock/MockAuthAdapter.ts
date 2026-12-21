@@ -7,11 +7,15 @@ import {
   DomainError,
   DomainErrorCode,
   MAX_COMPRESSED_PHOTO_BYTES,
+  MAX_PHOTOS_PER_PROFILE,
+  OnboardingDraftDTO,
   PrivacySettingsDTO,
   PrivateIdentityDTO,
+  ProfilePhotoDTO,
   PublicProfileDTO,
   resolveBangladeshCity,
   sanitizeInterestsList,
+  validateBio,
   validateEmail,
   validatePassword,
   validatePseudonym,
@@ -27,6 +31,7 @@ const PRIVATE_STORE_KEY = 'unknown_mock_private_identities_v1';
 const PUBLIC_STORE_KEY = 'unknown_mock_public_profiles_v1';
 const PREFS_STORE_KEY = 'unknown_mock_discovery_prefs_v1';
 const CURRENT_SESSION_KEY = 'unknown_mock_current_session_v1';
+const ONBOARDING_DRAFTS_KEY = 'alap_mock_onboarding_drafts_v1';
 
 const REQUIRED_CONSENTS: ConsentType[] = [
   'TERMS',
@@ -133,6 +138,20 @@ function writeCurrentSession(session: StoredCurrentSession | null): void {
   }
 }
 
+function readOnboardingDrafts(): Record<string, OnboardingDraftDTO> {
+  try {
+    const raw = window.localStorage.getItem(ONBOARDING_DRAFTS_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as Record<string, OnboardingDraftDTO>;
+  } catch {
+    return {};
+  }
+}
+
+function writeOnboardingDrafts(drafts: Record<string, OnboardingDraftDTO>): void {
+  window.localStorage.setItem(ONBOARDING_DRAFTS_KEY, JSON.stringify(drafts));
+}
+
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -208,6 +227,9 @@ export class MockAuthAdapter implements AuthRepository {
         identity: {
           ...record.identity,
           role: record.identity.role ?? 'USER',
+          onboardingComplete:
+            record.identity.onboardingComplete ??
+            record.identity.onboardingCompleted,
           activeSessions: hydratedSessions,
         },
       },
@@ -350,6 +372,7 @@ export class MockAuthAdapter implements AuthRepository {
       accountStatus: 'PENDING_AGE_CONSENT',
       is18PlusVerified: false,
       onboardingCompleted: false,
+      onboardingComplete: false,
       consentTimestamps: {},
       consents: [],
       ageAssurance: {
@@ -446,6 +469,7 @@ export class MockAuthAdapter implements AuthRepository {
       accountStatus: 'PENDING_AGE_CONSENT',
       is18PlusVerified: false,
       onboardingCompleted: false,
+      onboardingComplete: false,
       consentTimestamps: {},
       consents: [],
       ageAssurance: {
@@ -494,6 +518,34 @@ export class MockAuthAdapter implements AuthRepository {
     return identity;
   }
 
+  async getOnboardingDraft(): Promise<OnboardingDraftDTO | null> {
+    const resolved = this.resolveCurrentRecord();
+    if (!resolved) return null;
+    const drafts = readOnboardingDrafts();
+    return drafts[resolved.record.identity.uid] ?? null;
+  }
+
+  async saveOnboardingDraft(draft: OnboardingDraftDTO): Promise<void> {
+    const resolved = this.resolveCurrentRecord();
+    if (!resolved) return;
+    const uid = resolved.record.identity.uid;
+    const drafts = readOnboardingDrafts();
+    drafts[uid] = {
+      ...draft,
+      uid,
+      updatedAtIso: new Date().toISOString(),
+    };
+    writeOnboardingDrafts(drafts);
+  }
+
+  async clearOnboardingDraft(): Promise<void> {
+    const resolved = this.resolveCurrentRecord();
+    if (!resolved) return;
+    const drafts = readOnboardingDrafts();
+    delete drafts[resolved.record.identity.uid];
+    writeOnboardingDrafts(drafts);
+  }
+
   async completeAgeAndConsents(
     input: AgeAndConsentInput
   ): Promise<PrivateIdentityDTO> {
@@ -537,6 +589,20 @@ export class MockAuthAdapter implements AuthRepository {
       }
     }
 
+    const galleryInputBlobs = (input.galleryPhotoBlobs ?? []).slice(
+      0,
+      MAX_PHOTOS_PER_PROFILE
+    );
+    for (const item of galleryInputBlobs) {
+      if (item.blob.size >= MAX_COMPRESSED_PHOTO_BYTES) {
+        throw new DomainError(
+          DomainErrorCode.VALIDATION_ERROR,
+          'Each gallery photo must be strictly under 500 KB.',
+          { field: 'photo' }
+        );
+      }
+    }
+
     if (input.voiceAudioBlob && input.voiceAudioBlob.size <= 0) {
       throw new DomainError(
         DomainErrorCode.VALIDATION_ERROR,
@@ -554,15 +620,17 @@ export class MockAuthAdapter implements AuthRepository {
     const interestedIn = input.interestedIn ?? 'EVERYONE';
     const location = input.location?.trim() || input.city || 'Dhaka';
     const city = input.city ?? resolveBangladeshCity(location);
+    const bio = input.bio !== undefined ? validateBio(input.bio) : '';
     const interests = sanitizeInterestsList(input.interests ?? []);
 
-    const [avatarDataUrl, coverDataUrl] = await Promise.all([
+    const [avatarDataUrl, coverDataUrl, galleryDataUrls] = await Promise.all([
       input.profilePhotoBlob
         ? blobToDataUrl(input.profilePhotoBlob)
         : Promise.resolve(undefined),
       input.coverPhotoBlob
         ? blobToDataUrl(input.coverPhotoBlob)
         : Promise.resolve(undefined),
+      Promise.all(galleryInputBlobs.map((item) => blobToDataUrl(item.blob))),
     ]);
 
     const now = new Date().toISOString();
@@ -613,17 +681,25 @@ export class MockAuthAdapter implements AuthRepository {
     // Strictly isolated PublicProfile: separate profileId, integer age only (never DOB or uid)
     const publicProfiles = readPublicProfiles();
     const existingPublic = publicProfiles[publicProfileId];
-    const initialApprovedPhoto = avatarDataUrl
-      ? [
-          {
-            photoId: `ph_id_${Date.now().toString(36)}`,
-            url: avatarDataUrl,
-            orderIndex: 0,
-            moderationStatus: 'APPROVED' as const,
-            uploadedAtIso: now,
-          },
-        ]
-      : [];
+    const initialGalleryPhotos: ProfilePhotoDTO[] = galleryDataUrls.map(
+      (url, idx) => ({
+        photoId: `ph_${Date.now().toString(36)}_${idx}`,
+        url,
+        orderIndex: idx,
+        moderationStatus: 'APPROVED' as const,
+        uploadedAtIso: now,
+      })
+    );
+    const resolvedGalleryPhotos =
+      initialGalleryPhotos.length > 0
+        ? initialGalleryPhotos
+        : existingPublic?.galleryPhotos ?? [];
+    const resolvedPhotoUrls =
+      resolvedGalleryPhotos.length > 0
+        ? resolvedGalleryPhotos.map((p) => p.url)
+        : avatarDataUrl
+          ? [avatarDataUrl]
+          : existingPublic?.photoUrls ?? [];
 
     publicProfiles[publicProfileId] = existingPublic
       ? {
@@ -641,6 +717,7 @@ export class MockAuthAdapter implements AuthRepository {
           intention: input.intention ?? existingPublic.intention,
           city,
           location,
+          bio: input.bio !== undefined ? bio : existingPublic.bio,
           interests:
             input.interests !== undefined
               ? interests
@@ -648,17 +725,9 @@ export class MockAuthAdapter implements AuthRepository {
           isVerified18Plus: true,
           avatarUrl: avatarDataUrl ?? existingPublic.avatarUrl,
           coverPhotoUrl: coverDataUrl ?? existingPublic.coverPhotoUrl,
-          galleryPhotos:
-            initialApprovedPhoto.length > 0
-              ? initialApprovedPhoto
-              : existingPublic.galleryPhotos,
-          photos:
-            initialApprovedPhoto.length > 0
-              ? initialApprovedPhoto
-              : existingPublic.photos,
-          photoUrls: avatarDataUrl
-            ? [avatarDataUrl]
-            : existingPublic.photoUrls,
+          galleryPhotos: resolvedGalleryPhotos,
+          photos: resolvedGalleryPhotos,
+          photoUrls: resolvedPhotoUrls,
         }
       : {
           profileId: publicProfileId,
@@ -670,14 +739,14 @@ export class MockAuthAdapter implements AuthRepository {
           intention: input.intention,
           city,
           location,
-          bio: '',
+          bio,
           interests,
           prompts: [],
           coverPhotoUrl: coverDataUrl,
           avatarUrl: avatarDataUrl,
-          galleryPhotos: initialApprovedPhoto,
-          photos: initialApprovedPhoto,
-          photoUrls: avatarDataUrl ? [avatarDataUrl] : [],
+          galleryPhotos: resolvedGalleryPhotos,
+          photos: resolvedGalleryPhotos,
+          photoUrls: resolvedPhotoUrls,
           languages: [updatedIdentity.privacySettings.preferredLocale],
           visibilitySettings: updatedIdentity.privacySettings,
           isVerified18Plus: true,
@@ -704,6 +773,10 @@ export class MockAuthAdapter implements AuthRepository {
     } catch {
       // Non-fatal preference initialization fallback
     }
+
+    const drafts = readOnboardingDrafts();
+    delete drafts[updatedIdentity.uid];
+    writeOnboardingDrafts(drafts);
 
     this.emit(updatedIdentity);
     return updatedIdentity;

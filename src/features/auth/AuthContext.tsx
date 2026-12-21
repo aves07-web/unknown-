@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 import {
   DeviceSessionDTO,
+  OnboardingDraftDTO,
   PrivateIdentityDTO,
   PublicProfileDTO,
 } from '../../domain';
@@ -34,6 +35,8 @@ interface AuthContextValue {
   signInWithEmail: (email: string, password: string) => Promise<void>;
   createAccountWithEmail: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
+  getOnboardingDraft: () => Promise<OnboardingDraftDTO | null>;
+  saveOnboardingDraft: (draft: OnboardingDraftDTO) => Promise<void>;
   completeAgeAndConsents: (input: OnboardingSubmissionInput) => Promise<void>;
   refreshSessions: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -113,6 +116,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await syncDerivedSnapshots(next);
   }, [repo, syncDerivedSnapshots]);
 
+  const getOnboardingDraft = useCallback(async () => {
+    return repo.getOnboardingDraft();
+  }, [repo]);
+
+  const saveOnboardingDraft = useCallback(
+    async (draft: OnboardingDraftDTO) => {
+      await repo.saveOnboardingDraft(draft);
+    },
+    [repo]
+  );
+
   const completeAgeAndConsents = useCallback(
     async (input: OnboardingSubmissionInput) => {
       const next = await repo.completeAgeAndConsents({
@@ -156,12 +170,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [repo]);
 
+  const isOnboardingComplete =
+    identity?.onboardingComplete === true ||
+    (identity?.onboardingComplete === undefined &&
+      identity?.onboardingCompleted === true);
+
   const gateStatus: AuthGateStatus = loading
     ? 'LOADING'
     : !identity
       ? 'UNAUTHENTICATED'
-      : !identity.onboardingCompleted ||
-          identity.accountStatus === 'PENDING_AGE_CONSENT'
+      : !isOnboardingComplete || identity.accountStatus === 'PENDING_AGE_CONSENT'
         ? 'ONBOARDING_INCOMPLETE'
         : 'AUTHENTICATED';
 
@@ -174,6 +192,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signInWithEmail,
       createAccountWithEmail,
       signInWithGoogle,
+      getOnboardingDraft,
+      saveOnboardingDraft,
       completeAgeAndConsents,
       refreshSessions,
       signOut,
@@ -188,6 +208,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signInWithEmail,
       createAccountWithEmail,
       signInWithGoogle,
+      getOnboardingDraft,
+      saveOnboardingDraft,
       completeAgeAndConsents,
       refreshSessions,
       signOut,

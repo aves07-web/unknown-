@@ -706,3 +706,36 @@ export interface PagedResult<T> {
   nextCursor: string | null;
   hasMore: boolean;
 }
+
+export interface OnboardingDraftPhotoDTO {
+  photoId: string;
+  dataUrl: string;
+  mimeType: 'image/webp' | 'image/jpeg';
+  filename: string;
+  byteSize: number;
+  width: number;
+  height: number;
+  orderIndex: number;
+}
+
+export interface OnboardingDraftDTO {
+  uid: string;
+  step: number;
+  displayName: string;
+  dob: string;
+  termsAccepted: boolean;
+  privacyAccepted: boolean;
+  standardsAccepted: boolean;
+  gender: GenderIdentity;
+  genderCustom: string;
+  interestedIn: InterestPreference;
+  location: string;
+  intention: RelationshipIntention;
+  bio: string;
+  interests: string[];
+  avatarPhoto: OnboardingDraftPhotoDTO | null;
+  coverPhoto: OnboardingDraftPhotoDTO | null;
+  galleryPhotos: OnboardingDraftPhotoDTO[];
+  updatedAtIso: string;
+}
+

@@ -174,11 +174,8 @@ export function sanitizeInterestsList(interests: string[]): string[] {
   return cleaned;
 }
 
-export function validateProfileInput(
-  input: UpsertProfileInput
-): UpsertProfileInput {
-  const displayName = validatePseudonym(input.displayName);
-  const bio = input.bio.trim();
+export function validateBio(rawBio: string): string {
+  const bio = rawBio.trim();
 
   if (bio.length > MAX_BIO_LENGTH) {
     throw new DomainError(
@@ -195,6 +192,15 @@ export function validateProfileInput(
       { field: 'bio' }
     );
   }
+
+  return bio;
+}
+
+export function validateProfileInput(
+  input: UpsertProfileInput
+): UpsertProfileInput {
+  const displayName = validatePseudonym(input.displayName);
+  const bio = validateBio(input.bio);
 
   let genderCustom: string | undefined;
   if (input.gender === 'CUSTOM') {

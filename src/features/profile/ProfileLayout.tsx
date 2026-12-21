@@ -20,7 +20,8 @@ export interface ProfileLayoutProps {
   hiddenPhotosNotice?: string;
   bleedClassName?: string;
   bottomClassName?: string;
-  onOpenMenu: () => void;
+  hideMenu?: boolean;
+  onOpenMenu?: () => void;
   onAddGridPhoto?: (orderIndex: number) => void;
   onSelectGridPhoto?: (index: number) => void;
   photoBusy?: boolean;
@@ -72,6 +73,7 @@ export function ProfileLayout({
   hiddenPhotosNotice,
   bleedClassName = '-mx-4 -mt-5',
   bottomClassName = 'pb-28',
+  hideMenu = false,
   onOpenMenu,
   onAddGridPhoto,
   onSelectGridPhoto,
@@ -128,18 +130,20 @@ export function ProfileLayout({
             />
           ) : null}
 
-          <button
-            type="button"
-            onClick={onOpenMenu}
-            aria-label={
-              isOwnProfile
-                ? t('profile.menuButtonSelf')
-                : t('profile.menuButtonVisitor')
-            }
-            className="absolute top-3 right-3 z-10 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-[#FFFFFF]/90 dark:bg-[#111111]/90 border border-[#E4E4E7] dark:border-[#262626] text-[#09090B] dark:text-[#FAFAFA] hover:bg-[#FFFFFF] dark:hover:bg-[#111111] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]"
-          >
-            <MoreHorizontal className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
-          </button>
+          {!hideMenu && onOpenMenu ? (
+            <button
+              type="button"
+              onClick={onOpenMenu}
+              aria-label={
+                isOwnProfile
+                  ? t('profile.menuButtonSelf')
+                  : t('profile.menuButtonVisitor')
+              }
+              className="absolute top-3 right-3 z-10 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-[#FFFFFF]/90 dark:bg-[#111111]/90 border border-[#E4E4E7] dark:border-[#262626] text-[#09090B] dark:text-[#FAFAFA] hover:bg-[#FFFFFF] dark:hover:bg-[#111111] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2636] dark:focus-visible:ring-[#E53945]"
+            >
+              <MoreHorizontal className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
 
         <div className="-mt-12 flex justify-center relative z-10">

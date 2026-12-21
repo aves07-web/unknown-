@@ -1,4 +1,6 @@
-export type ApiProvider = 'mock' | 'firebase' | 'springboot';
+import { isSupabaseConfigured, supabase, supabaseUrl } from '../lib/supabase';
+
+export type ApiProvider = 'mock' | 'firebase' | 'springboot' | 'supabase';
 
 export interface FeatureFlagsConfig {
   anonymousQueueEnabled: boolean;
@@ -8,6 +10,8 @@ export interface AppEnvironment {
   apiProvider: ApiProvider;
   springApiUrl: string;
   firebaseProjectId: string | null;
+  supabaseUrl: string | null;
+  supabaseConfigured: boolean;
   appVersion: string;
   defaultCity: 'Dhaka';
   dailyFreeLikes: number;
@@ -21,11 +25,20 @@ export interface SystemHealthReport {
   status: SystemHealthStatus;
   checkedAtIso: string;
   endpointLabel: string;
-  persistenceMode: 'in-memory-local' | 'cloud-firestore' | 'postgresql-redis';
+  persistenceMode:
+    | 'in-memory-local'
+    | 'cloud-firestore'
+    | 'postgresql-redis'
+    | 'supabase-postgres';
 }
 
 function parseProvider(raw: unknown): ApiProvider {
-  if (raw === 'firebase' || raw === 'springboot' || raw === 'mock') {
+  if (
+    raw === 'firebase' ||
+    raw === 'springboot' ||
+    raw === 'supabase' ||
+    raw === 'mock'
+  ) {
     return raw;
   }
   return 'mock';
@@ -63,6 +76,8 @@ export function getAppEnvironment(): AppEnvironment {
       env.VITE_FIREBASE_PROJECT_ID.trim().length > 0
         ? env.VITE_FIREBASE_PROJECT_ID.trim()
         : null,
+    supabaseUrl: supabaseUrl || null,
+    supabaseConfigured: isSupabaseConfigured,
     appVersion: '0.1.0-stage1',
     defaultCity: 'Dhaka',
     dailyFreeLikes: parsePositiveInt(env.VITE_DAILY_FREE_LIKES, 20),
@@ -100,6 +115,15 @@ export async function fetchServerFeatureFlags(
   }
 }
 
+function formatSupabaseHost(urlString: string | null): string {
+  if (!urlString) return 'Supabase (Unconfigured)';
+  try {
+    return new URL(urlString).host;
+  } catch {
+    return 'Supabase';
+  }
+}
+
 export async function checkSystemHealth(
   env: AppEnvironment = getAppEnvironment()
 ): Promise<SystemHealthReport> {
@@ -125,6 +149,37 @@ export async function checkSystemHealth(
         : 'Firebase (Unconfigured)',
       persistenceMode: 'cloud-firestore',
     };
+  }
+
+  if (env.apiProvider === 'supabase') {
+    if (!env.supabaseConfigured || !supabase) {
+      return {
+        provider: 'supabase',
+        status: 'CONFIG_REQUIRED',
+        checkedAtIso,
+        endpointLabel: 'Supabase (Unconfigured)',
+        persistenceMode: 'supabase-postgres',
+      };
+    }
+
+    try {
+      const { error } = await supabase.auth.getSession();
+      return {
+        provider: 'supabase',
+        status: error ? 'CONFIG_REQUIRED' : 'READY',
+        checkedAtIso,
+        endpointLabel: formatSupabaseHost(env.supabaseUrl),
+        persistenceMode: 'supabase-postgres',
+      };
+    } catch {
+      return {
+        provider: 'supabase',
+        status: 'CONFIG_REQUIRED',
+        checkedAtIso,
+        endpointLabel: formatSupabaseHost(env.supabaseUrl),
+        persistenceMode: 'supabase-postgres',
+      };
+    }
   }
 
   try {

@@ -430,6 +430,7 @@ export function ProfileTabView({ onOpenSettings }: ProfileTabViewProps) {
         profile={profile}
         preferences={preferences}
         onSave={handleSaveProfile}
+        onProfileUpdated={(updated) => setProfile(updated)}
         onCancel={() => setEditing(false)}
       />
     );

@@ -1,13 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { MapPin } from 'lucide-react';
 import {
   AppLocale,
-  BANGLADESH_DISTRICTS,
   DiscoveryIntentionFilter,
   DiscoveryPreferencesDTO,
   GenderIdentity,
   InterestPreference,
-  MAX_BIO_LENGTH,
   PublicProfileDTO,
   RELATIONSHIP_INTENTIONS,
   RelationshipIntention,
@@ -19,7 +16,14 @@ import {
 } from '../../domain';
 import { Button, Card, Input } from '../../components/ui';
 import { useI18n } from '../../i18n';
+import { getProfileRepository } from '../../repositories';
 import { InterestPicker } from './InterestPicker';
+import {
+  IdentityFormSection,
+  LocationIntentionBioSection,
+} from './ProfileFormFields';
+import { getVisibleProfileGridPhotos } from './ProfileLayout';
+import { VisualProfileEditor } from './VisualProfileEditor';
 
 export interface ProfileEditViewProps {
   profile: PublicProfileDTO;
@@ -28,6 +32,7 @@ export interface ProfileEditViewProps {
     profileInput: UpsertProfileInput,
     prefsInput: DiscoveryPreferencesDTO
   ) => Promise<void>;
+  onProfileUpdated: (updatedProfile: PublicProfileDTO) => void;
   onCancel: () => void;
 }
 
@@ -48,9 +53,11 @@ export function ProfileEditView({
   profile,
   preferences,
   onSave,
+  onProfileUpdated,
   onCancel,
 }: ProfileEditViewProps) {
   const { t } = useI18n();
+  const profileRepo = useMemo(() => getProfileRepository(), []);
 
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [gender, setGender] = useState<GenderIdentity>(profile.gender);
@@ -82,14 +89,21 @@ export function ProfileEditView({
   }>({});
   const [saving, setSaving] = useState(false);
 
-  const quickDistricts = useMemo(() => {
-    const query = location.trim().toLowerCase();
-    if (!query) return BANGLADESH_DISTRICTS.slice(0, 8);
-    const matches = BANGLADESH_DISTRICTS.filter((d) =>
-      d.toLowerCase().includes(query)
-    );
-    return (matches.length > 0 ? matches : BANGLADESH_DISTRICTS).slice(0, 8);
-  }, [location]);
+  const gridPhotos = useMemo(
+    () =>
+      getVisibleProfileGridPhotos(profile, true).map((p) => ({
+        photoId: p.photoId,
+        url: p.url,
+      })),
+    [profile]
+  );
+
+  const refreshProfileAfterMediaMutation = async () => {
+    const refreshed = await profileRepo.getOwnPublicProfile();
+    if (refreshed) {
+      onProfileUpdated(refreshed);
+    }
+  };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -97,8 +111,12 @@ export function ProfileEditView({
 
     const parsedMin = Number(minAge);
     const parsedMax = Number(maxAge);
-    const resolvedLocation = location.trim() || profile.city;
-    const resolvedCity = resolveBangladeshCity(resolvedLocation);
+    const trimmedLocation = location.trim();
+    if (trimmedLocation.length < 2) {
+      setFieldErrors({ location: t('onboarding.locationRequiredError') });
+      return;
+    }
+    const resolvedCity = resolveBangladeshCity(trimmedLocation);
 
     const profileInput: UpsertProfileInput = {
       displayName,
@@ -107,7 +125,7 @@ export function ProfileEditView({
       interestedIn,
       intention,
       city: resolvedCity,
-      location: resolvedLocation,
+      location: trimmedLocation,
       bio,
       interests,
       prompts: profile.prompts,
@@ -165,118 +183,132 @@ export function ProfileEditView({
       className="flex flex-col gap-4 pb-28 keyboard-safe-bottom"
       noValidate
     >
-      <Card padding="md" className="flex flex-col gap-4">
-        <Input
-          label={t('profile.displayNameLabel')}
-          helperText={t('profile.displayNameHelper')}
-          value={displayName}
-          onChange={(e) => setDisplayName(e.target.value)}
-          errorText={fieldErrors.displayName}
+      {/* Visual Profile Setup (Cover, Avatar & 2x2 Gallery Grid) */}
+      <Card padding="md">
+        <VisualProfileEditor
+          displayName={displayName || profile.displayName}
+          avatarUrl={profile.avatarUrl}
+          coverUrl={profile.coverPhotoUrl}
+          galleryPhotos={gridPhotos}
+          disabled={saving}
+          onSaveAvatar={async (processed, filename) => {
+            const updated = await profileRepo.uploadAvatarPhoto(
+              processed.blob,
+              processed.mimeType,
+              filename
+            );
+            onProfileUpdated(updated);
+          }}
+          onRemoveAvatar={async () => {
+            const updated = await profileRepo.removeAvatarPhoto();
+            onProfileUpdated(updated);
+          }}
+          onSaveCover={async (processed, filename) => {
+            const updated = await profileRepo.uploadCoverPhoto(
+              processed.blob,
+              processed.mimeType,
+              filename
+            );
+            onProfileUpdated(updated);
+          }}
+          onRemoveCover={async () => {
+            const updated = await profileRepo.removeCoverPhoto();
+            onProfileUpdated(updated);
+          }}
+          onAddGalleryPhoto={async (processed, orderIndex, filename) => {
+            await profileRepo.uploadProfilePhoto(
+              processed.blob,
+              processed.mimeType,
+              orderIndex,
+              filename
+            );
+            await refreshProfileAfterMediaMutation();
+          }}
+          onReplaceGalleryPhoto={async (photoId, processed, filename) => {
+            await profileRepo.replaceProfilePhoto(
+              photoId,
+              processed.blob,
+              processed.mimeType,
+              filename
+            );
+            await refreshProfileAfterMediaMutation();
+          }}
+          onDeleteGalleryPhoto={async (photoId) => {
+            await profileRepo.deleteProfilePhoto(photoId);
+            await refreshProfileAfterMediaMutation();
+          }}
+        />
+      </Card>
+
+      {/* Shared Identity, Location, Intention, Bio & Interests */}
+      <Card padding="md" className="flex flex-col gap-5">
+        <IdentityFormSection
+          displayName={displayName}
+          onChangeDisplayName={(val) => {
+            setDisplayName(val);
+            if (fieldErrors.displayName) {
+              setFieldErrors((prev) => ({ ...prev, displayName: undefined }));
+            }
+          }}
+          displayNameError={fieldErrors.displayName}
+          gender={gender}
+          onChangeGender={(val) => {
+            setGender(val);
+            if (val !== 'CUSTOM' && fieldErrors.genderCustom) {
+              setFieldErrors((prev) => ({ ...prev, genderCustom: undefined }));
+            }
+          }}
+          genderCustom={genderCustom}
+          onChangeGenderCustom={(val) => {
+            setGenderCustom(val);
+            if (fieldErrors.genderCustom) {
+              setFieldErrors((prev) => ({ ...prev, genderCustom: undefined }));
+            }
+          }}
+          genderCustomError={fieldErrors.genderCustom}
+          interestedIn={interestedIn}
+          onChangeInterestedIn={setInterestedIn}
           disabled={saving}
         />
 
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
-            {t('profile.genderLabel')}
-          </span>
-          <div className="grid grid-cols-2 gap-1.5">
-            {(['WOMAN', 'MAN', 'NON_BINARY', 'CUSTOM'] as const).map((opt) => {
-              const active = gender === opt;
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setGender(opt)}
-                  aria-pressed={active}
-                  disabled={saving}
-                  className={[
-                    'min-h-[42px] px-2.5 rounded-[8px] text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap',
-                    active
-                      ? 'bg-[#DC2636] text-[#FFFFFF] border-[#DC2636] dark:bg-[#E53945] dark:text-[#FFFFFF] dark:border-[#E53945]'
-                      : 'bg-[#FFFFFF] dark:bg-[#111111] text-[#71717A] dark:text-[#A1A1AA] border-[#E4E4E7] dark:border-[#262626] hover:text-[#09090B] dark:hover:text-[#FAFAFA]',
-                  ].join(' ')}
-                >
-                  {t(`profile.genderOptions.${opt}`)}
-                </button>
-              );
-            })}
-          </div>
-          {gender === 'CUSTOM' ? (
-            <div className="pt-1">
-              <Input
-                label={t('onboarding.genderCustomLabel')}
-                placeholder={t('onboarding.genderCustomPlaceholder')}
-                value={genderCustom}
-                maxLength={32}
-                onChange={(e) => setGenderCustom(e.target.value)}
-                errorText={fieldErrors.genderCustom}
-                disabled={saving}
-              />
-            </div>
-          ) : null}
+        <div className="border-t border-[#E4E4E7] dark:border-[#262626] pt-4">
+          <LocationIntentionBioSection
+            location={location}
+            onChangeLocation={(val) => {
+              setLocation(val);
+              if (fieldErrors.location) {
+                setFieldErrors((prev) => ({ ...prev, location: undefined }));
+              }
+            }}
+            locationError={fieldErrors.location}
+            locationInputId="profile-location-input"
+            intention={intention}
+            onChangeIntention={setIntention}
+            allowClearIntention
+            bio={bio}
+            onChangeBio={(val) => {
+              setBio(val);
+              if (fieldErrors.bio) {
+                setFieldErrors((prev) => ({ ...prev, bio: undefined }));
+              }
+            }}
+            bioError={fieldErrors.bio}
+            bioInputId="profile-bio-input"
+            disabled={saving}
+          />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
-            {t('profile.lookingForLabel')}
-          </span>
-          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[8px] bg-[#F4F4F5] dark:bg-[#000000] border border-[#E4E4E7] dark:border-[#262626]">
-            {(['WOMEN', 'MEN', 'EVERYONE'] as const).map((opt) => {
-              const active = interestedIn === opt;
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setInterestedIn(opt)}
-                  aria-pressed={active}
-                  disabled={saving}
-                  className={[
-                    'min-h-[40px] px-2 rounded-[6px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
-                    active
-                      ? 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626]'
-                      : 'text-[#71717A] dark:text-[#A1A1AA]',
-                  ].join(' ')}
-                >
-                  {t(`profile.lookingForOptions.${opt}`)}
-                </button>
-              );
-            })}
-          </div>
+        <div className="border-t border-[#E4E4E7] dark:border-[#262626] pt-4">
+          <InterestPicker
+            value={interests}
+            onChange={setInterests}
+            disabled={saving}
+          />
         </div>
+      </Card>
 
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
-              {t('profile.intentionLabel')}
-            </span>
-            <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
-              {t('profile.intentionOptionalHint')}
-            </span>
-          </div>
-          <div className="grid grid-cols-2 gap-1.5">
-            {RELATIONSHIP_INTENTIONS.map((opt) => {
-              const active = intention === opt;
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setIntention(active ? undefined : opt)}
-                  aria-pressed={active}
-                  disabled={saving}
-                  className={[
-                    'min-h-[42px] px-2.5 py-1.5 rounded-[8px] text-xs font-medium border transition-colors cursor-pointer text-center',
-                    active
-                      ? 'bg-[#DC2636] text-[#FFFFFF] border-[#DC2636] dark:bg-[#E53945] dark:text-[#FFFFFF] dark:border-[#E53945]'
-                      : 'bg-[#FFFFFF] dark:bg-[#111111] text-[#71717A] dark:text-[#A1A1AA] border-[#E4E4E7] dark:border-[#262626] hover:text-[#09090B] dark:hover:text-[#FAFAFA]',
-                  ].join(' ')}
-                >
-                  {t(`profile.intentionOptions.${opt}`)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
+      {/* Discovery Filter Settings */}
+      <Card padding="md" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="discovery-intention-filter"
@@ -303,62 +335,6 @@ export function ProfileEditView({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor="profile-location-input"
-            className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]"
-          >
-            {t('profile.cityLabel')}
-          </label>
-          <div className="relative">
-            <MapPin
-              className="w-4 h-4 text-[#71717A] dark:text-[#A1A1AA] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <input
-              id="profile-location-input"
-              type="text"
-              value={location}
-              maxLength={64}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder={t('onboarding.locationPlaceholder')}
-              disabled={saving}
-              className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] placeholder:text-[#71717A] dark:placeholder:text-[#A1A1AA] border border-[#E4E4E7] dark:border-[#262626] focus:border-[#DC2636] dark:focus:border-[#E53945] focus:outline-none"
-            />
-          </div>
-          {fieldErrors.location ? (
-            <p className="text-xs text-[#9B1C2E] dark:text-[#F06475]">
-              {fieldErrors.location}
-            </p>
-          ) : (
-            <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
-              {t('profile.cityPrivacyHint')}
-            </p>
-          )}
-          <div className="flex flex-wrap gap-1.5 pt-0.5">
-            {quickDistricts.map((district) => {
-              const active =
-                location.trim().toLowerCase() === district.toLowerCase();
-              return (
-                <button
-                  key={district}
-                  type="button"
-                  onClick={() => setLocation(district)}
-                  disabled={saving}
-                  className={[
-                    'min-h-[34px] px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer',
-                    active
-                      ? 'bg-[#FCE4E6] text-[#DC2636] border-[#F2C6CA] dark:bg-[#2A1215] dark:text-[#FAFAFA] dark:border-[#593038]'
-                      : 'bg-[#FFFFFF] dark:bg-[#111111] text-[#71717A] dark:text-[#A1A1AA] border-[#E4E4E7] dark:border-[#262626]',
-                  ].join(' ')}
-                >
-                  {district}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
           <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
             {t('profile.languagesLabel')}
           </span>
@@ -379,7 +355,7 @@ export function ProfileEditView({
                   aria-pressed={active}
                   disabled={saving}
                   className={[
-                    'min-h-[40px] px-2 rounded-[6px] text-xs font-medium transition-colors cursor-pointer truncate',
+                    'min-h-[44px] px-2 rounded-[6px] text-xs font-medium transition-colors cursor-pointer truncate',
                     active
                       ? 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626]'
                       : 'text-[#71717A] dark:text-[#A1A1AA]',
@@ -422,41 +398,6 @@ export function ProfileEditView({
             </p>
           ) : null}
         </div>
-
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <label
-              htmlFor="profile-bio-input"
-              className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]"
-            >
-              {t('profile.bioLabel')}
-            </label>
-            <span className="text-xs text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
-              {bio.length} / {MAX_BIO_LENGTH}
-            </span>
-          </div>
-          <textarea
-            id="profile-bio-input"
-            rows={3}
-            maxLength={MAX_BIO_LENGTH}
-            placeholder={t('profile.bioPlaceholder')}
-            value={bio}
-            onChange={(e) => setBio(e.target.value)}
-            disabled={saving}
-            className="w-full px-3.5 py-2.5 text-sm rounded-[8px] bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] placeholder:text-[#71717A] dark:placeholder:text-[#A1A1AA] border border-[#E4E4E7] dark:border-[#262626] focus:border-[#DC2636] dark:focus:border-[#E53945] focus:outline-none resize-none"
-          />
-          {fieldErrors.bio ? (
-            <p className="text-xs text-[#9B1C2E] dark:text-[#F06475]">
-              {fieldErrors.bio}
-            </p>
-          ) : null}
-        </div>
-
-        <InterestPicker
-          value={interests}
-          onChange={setInterests}
-          disabled={saving}
-        />
       </Card>
 
       {fieldErrors.form ? (
@@ -470,6 +411,7 @@ export function ProfileEditView({
 
       <div className="grid grid-cols-2 gap-3">
         <Button
+          type="button"
           variant="secondary"
           fullWidth
           disabled={saving}

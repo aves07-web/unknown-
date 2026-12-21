@@ -37,6 +37,15 @@ import { SpringBootMatchAdapter } from './springboot/SpringBootMatchAdapter';
 import { SpringBootProfileAdapter } from './springboot/SpringBootProfileAdapter';
 import { SpringBootSafetyAdapter } from './springboot/SpringBootSafetyAdapter';
 import { SpringBootSessionAdapter } from './springboot/SpringBootSessionAdapter';
+import { SupabaseAuthAdapter } from './supabase/SupabaseAuthAdapter';
+import { SupabaseBillingAdapter } from './supabase/SupabaseBillingAdapter';
+import { SupabaseChatAdapter } from './supabase/SupabaseChatAdapter';
+import { SupabaseDiscoveryAdapter } from './supabase/SupabaseDiscoveryAdapter';
+import { SupabaseMatchAdapter } from './supabase/SupabaseMatchAdapter';
+import { SupabaseProfileAdapter } from './supabase/SupabaseProfileAdapter';
+import { SupabaseSafetyAdapter } from './supabase/SupabaseSafetyAdapter';
+import { SupabaseSessionAdapter } from './supabase/SupabaseSessionAdapter';
+import { SupabaseVoiceAdapter } from './supabase/SupabaseVoiceAdapter';
 
 export * from './contracts';
 export * from './billingVerifiers';
@@ -67,6 +76,15 @@ export { SpringBootMatchAdapter } from './springboot/SpringBootMatchAdapter';
 export { SpringBootProfileAdapter } from './springboot/SpringBootProfileAdapter';
 export { SpringBootSafetyAdapter } from './springboot/SpringBootSafetyAdapter';
 export { SpringBootSessionAdapter } from './springboot/SpringBootSessionAdapter';
+export { SupabaseAuthAdapter } from './supabase/SupabaseAuthAdapter';
+export { SupabaseBillingAdapter } from './supabase/SupabaseBillingAdapter';
+export { SupabaseChatAdapter } from './supabase/SupabaseChatAdapter';
+export { SupabaseDiscoveryAdapter } from './supabase/SupabaseDiscoveryAdapter';
+export { SupabaseMatchAdapter } from './supabase/SupabaseMatchAdapter';
+export { SupabaseProfileAdapter } from './supabase/SupabaseProfileAdapter';
+export { SupabaseSafetyAdapter } from './supabase/SupabaseSafetyAdapter';
+export { SupabaseSessionAdapter } from './supabase/SupabaseSessionAdapter';
+export { SupabaseVoiceAdapter } from './supabase/SupabaseVoiceAdapter';
 
 let springBootClientInstance: SpringBootClient | null = null;
 let authRepoInstance: AuthRepository | null = null;
@@ -90,11 +108,13 @@ export function getAuthRepository(): AuthRepository {
   if (authRepoInstance) return authRepoInstance;
   const { apiProvider } = getAppEnvironment();
   authRepoInstance =
-    apiProvider === 'springboot'
-      ? new SpringBootAuthAdapter(getSpringBootClient())
-      : apiProvider === 'firebase'
-        ? new FirebaseAuthAdapter(null)
-        : new MockAuthAdapter();
+    apiProvider === 'supabase'
+      ? new SupabaseAuthAdapter()
+      : apiProvider === 'springboot'
+        ? new SpringBootAuthAdapter(getSpringBootClient())
+        : apiProvider === 'firebase'
+          ? new FirebaseAuthAdapter(null)
+          : new MockAuthAdapter();
   return authRepoInstance;
 }
 
@@ -102,11 +122,13 @@ export function getProfileRepository(): ProfileRepository {
   if (profileRepoInstance) return profileRepoInstance;
   const { apiProvider } = getAppEnvironment();
   profileRepoInstance =
-    apiProvider === 'springboot'
-      ? new SpringBootProfileAdapter(getSpringBootClient())
-      : apiProvider === 'firebase'
-        ? new FirebaseProfileAdapter(null)
-        : new MockProfileAdapter();
+    apiProvider === 'supabase'
+      ? new SupabaseProfileAdapter()
+      : apiProvider === 'springboot'
+        ? new SpringBootProfileAdapter(getSpringBootClient())
+        : apiProvider === 'firebase'
+          ? new FirebaseProfileAdapter(null)
+          : new MockProfileAdapter();
   return profileRepoInstance;
 }
 
@@ -114,11 +136,13 @@ export function getDiscoveryRepository(): DiscoveryRepository {
   if (discoveryRepoInstance) return discoveryRepoInstance;
   const { apiProvider } = getAppEnvironment();
   discoveryRepoInstance =
-    apiProvider === 'springboot'
-      ? new SpringBootDiscoveryAdapter(getSpringBootClient())
-      : apiProvider === 'firebase'
-        ? new FirebaseDiscoveryAdapter(null)
-        : new MockDiscoveryAdapter();
+    apiProvider === 'supabase'
+      ? new SupabaseDiscoveryAdapter()
+      : apiProvider === 'springboot'
+        ? new SpringBootDiscoveryAdapter(getSpringBootClient())
+        : apiProvider === 'firebase'
+          ? new FirebaseDiscoveryAdapter(null)
+          : new MockDiscoveryAdapter();
   return discoveryRepoInstance;
 }
 
@@ -126,11 +150,13 @@ export function getMatchRepository(): MatchRepository {
   if (matchRepoInstance) return matchRepoInstance;
   const { apiProvider } = getAppEnvironment();
   matchRepoInstance =
-    apiProvider === 'springboot'
-      ? new SpringBootMatchAdapter(getSpringBootClient())
-      : apiProvider === 'firebase'
-        ? new FirebaseMatchAdapter(null)
-        : new MockMatchAdapter();
+    apiProvider === 'supabase'
+      ? new SupabaseMatchAdapter()
+      : apiProvider === 'springboot'
+        ? new SpringBootMatchAdapter(getSpringBootClient())
+        : apiProvider === 'firebase'
+          ? new FirebaseMatchAdapter(null)
+          : new MockMatchAdapter();
   return matchRepoInstance;
 }
 
@@ -138,11 +164,13 @@ export function getSessionRepository(): SessionRepository {
   if (sessionRepoInstance) return sessionRepoInstance;
   const { apiProvider } = getAppEnvironment();
   sessionRepoInstance =
-    apiProvider === 'springboot'
-      ? new SpringBootSessionAdapter(getSpringBootClient())
-      : apiProvider === 'firebase'
-        ? new FirebaseSessionAdapter(null)
-        : new MockSessionAdapter();
+    apiProvider === 'supabase'
+      ? new SupabaseSessionAdapter()
+      : apiProvider === 'springboot'
+        ? new SpringBootSessionAdapter(getSpringBootClient())
+        : apiProvider === 'firebase'
+          ? new FirebaseSessionAdapter(null)
+          : new MockSessionAdapter();
   return sessionRepoInstance;
 }
 
@@ -150,11 +178,13 @@ export function getChatRepository(): ChatRepository {
   if (chatRepoInstance) return chatRepoInstance;
   const { apiProvider } = getAppEnvironment();
   chatRepoInstance =
-    apiProvider === 'springboot'
-      ? new SpringBootChatAdapter(getSpringBootClient())
-      : apiProvider === 'firebase'
-        ? new FirebaseChatAdapter(null)
-        : new MockChatAdapter();
+    apiProvider === 'supabase'
+      ? new SupabaseChatAdapter()
+      : apiProvider === 'springboot'
+        ? new SpringBootChatAdapter(getSpringBootClient())
+        : apiProvider === 'firebase'
+          ? new FirebaseChatAdapter(null)
+          : new MockChatAdapter();
   return chatRepoInstance;
 }
 
@@ -162,11 +192,13 @@ export function getSafetyRepository(): SafetyRepository {
   if (safetyRepoInstance) return safetyRepoInstance;
   const { apiProvider } = getAppEnvironment();
   safetyRepoInstance =
-    apiProvider === 'springboot'
-      ? new SpringBootSafetyAdapter(getSpringBootClient())
-      : apiProvider === 'firebase'
-        ? new FirebaseSafetyAdapter(null)
-        : new MockSafetyAdapter();
+    apiProvider === 'supabase'
+      ? new SupabaseSafetyAdapter()
+      : apiProvider === 'springboot'
+        ? new SpringBootSafetyAdapter(getSpringBootClient())
+        : apiProvider === 'firebase'
+          ? new FirebaseSafetyAdapter(null)
+          : new MockSafetyAdapter();
   return safetyRepoInstance;
 }
 
@@ -174,9 +206,11 @@ export function getVoiceRepository(): VoiceRepository {
   if (voiceRepoInstance) return voiceRepoInstance;
   const { apiProvider } = getAppEnvironment();
   voiceRepoInstance =
-    apiProvider === 'firebase'
-      ? new FirebaseVoiceAdapter(null)
-      : new MockVoiceAdapter();
+    apiProvider === 'supabase'
+      ? new SupabaseVoiceAdapter()
+      : apiProvider === 'firebase'
+        ? new FirebaseVoiceAdapter(null)
+        : new MockVoiceAdapter();
   return voiceRepoInstance;
 }
 
@@ -184,10 +218,12 @@ export function getBillingRepository(): BillingRepository {
   if (billingRepoInstance) return billingRepoInstance;
   const { apiProvider } = getAppEnvironment();
   billingRepoInstance =
-    apiProvider === 'springboot'
-      ? new SpringBootBillingAdapter(getSpringBootClient())
-      : apiProvider === 'firebase'
-        ? new FirebaseBillingAdapter(null)
-        : new MockBillingAdapter();
+    apiProvider === 'supabase'
+      ? new SupabaseBillingAdapter()
+      : apiProvider === 'springboot'
+        ? new SpringBootBillingAdapter(getSpringBootClient())
+        : apiProvider === 'firebase'
+          ? new FirebaseBillingAdapter(null)
+          : new MockBillingAdapter();
   return billingRepoInstance;
 }

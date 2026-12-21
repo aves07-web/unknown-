@@ -67,7 +67,16 @@ function readViewerContext(): {
     ? (JSON.parse(rawPrivate) as Record<string, StoredPrivateRecord>)
     : {};
   const record = records[session.uid];
-  if (!record || !record.identity.publicProfileId || !record.identity.is18PlusVerified) {
+  const isOnboardingComplete =
+    record?.identity.onboardingComplete === true ||
+    (record?.identity.onboardingComplete === undefined &&
+      record?.identity.onboardingCompleted === true);
+  if (
+    !record ||
+    !record.identity.publicProfileId ||
+    !record.identity.is18PlusVerified ||
+    !isOnboardingComplete
+  ) {
     throw new DomainError(
       DomainErrorCode.AGE_VERIFICATION_REQUIRED,
       'Complete 18+ verification before browsing.'

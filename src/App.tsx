@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Lock, SlidersHorizontal, Trash2 } from 'lucide-react';
 import {
   FeatureFlagsConfig,
@@ -64,6 +64,17 @@ function AlapShellApp() {
   useEffect(() => {
     void fetchServerFeatureFlags().then(setFeatureFlags);
   }, []);
+
+  const prevGateRef = useRef(gateStatus);
+  useEffect(() => {
+    if (
+      prevGateRef.current !== 'AUTHENTICATED' &&
+      gateStatus === 'AUTHENTICATED'
+    ) {
+      setActiveTab('discover');
+    }
+    prevGateRef.current = gateStatus;
+  }, [gateStatus]);
 
   useEffect(() => {
     if (!featureFlags.anonymousQueueEnabled && activeTab === 'anonymous') {

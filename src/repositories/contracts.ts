@@ -24,6 +24,7 @@ import {
   MatchMessageDTO,
   ModerationReportItemDTO,
   ModerationReportStatus,
+  OnboardingDraftDTO,
   PagedResult,
   PrivacySettingsDTO,
   PrivateIdentityDTO,
@@ -59,6 +60,7 @@ export interface AgeAndConsentInput {
   location?: string;
   city?: BangladeshCity;
   intention?: RelationshipIntention;
+  bio?: string;
   interests?: string[];
   profilePhotoBlob?: Blob;
   profilePhotoMimeType?: 'image/webp' | 'image/jpeg';
@@ -66,6 +68,11 @@ export interface AgeAndConsentInput {
   coverPhotoBlob?: Blob;
   coverPhotoMimeType?: 'image/webp' | 'image/jpeg';
   coverPhotoFilename?: string;
+  galleryPhotoBlobs?: Array<{
+    blob: Blob;
+    mimeType: 'image/webp' | 'image/jpeg';
+    filename?: string;
+  }>;
   voiceAudioBlob?: Blob;
   voiceAudioFilename?: string;
   expectedLine?: string;
@@ -84,6 +91,9 @@ export interface AuthRepository {
   signInWithEmail(input: EmailPasswordInput): Promise<PrivateIdentityDTO>;
   createAccountWithEmail(input: EmailPasswordInput): Promise<PrivateIdentityDTO>;
   signInWithGoogle(): Promise<PrivateIdentityDTO>;
+  getOnboardingDraft(): Promise<OnboardingDraftDTO | null>;
+  saveOnboardingDraft(draft: OnboardingDraftDTO): Promise<void>;
+  clearOnboardingDraft(): Promise<void>;
   completeAgeAndConsents(
     input: AgeAndConsentInput
   ): Promise<PrivateIdentityDTO>;

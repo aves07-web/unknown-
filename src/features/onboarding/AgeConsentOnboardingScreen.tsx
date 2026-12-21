@@ -1,91 +1,140 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Check, ShieldCheck } from 'lucide-react';
 import {
-  ArrowLeft,
-  Camera,
-  Check,
-  Image as ImageIcon,
-  MapPin,
-  ShieldCheck,
-  Trash2,
-  Upload,
-} from 'lucide-react';
-import {
-  BANGLADESH_DISTRICTS,
   ConsentType,
   DomainErrorCode,
   GenderIdentity,
   InterestPreference,
-  MAX_COMPRESSED_PHOTO_BYTES,
-  RELATIONSHIP_INTENTIONS,
+  MAX_PHOTOS_PER_PROFILE,
+  OnboardingDraftDTO,
+  OnboardingDraftPhotoDTO,
+  PublicProfileDTO,
   RelationshipIntention,
   assertAtLeast18,
   calculateAgeFromIsoDob,
   isDomainError,
   resolveBangladeshCity,
+  validateBio,
   validatePseudonym,
 } from '../../domain';
-import { Button, Card, Input } from '../../components/ui';
+import { Button, Card } from '../../components/ui';
 import { useI18n } from '../../i18n';
 import { useAuth } from '../auth/AuthContext';
 import { InterestPicker } from '../profile/InterestPicker';
-import { processProfilePhotoForUpload } from '../profile/photoPipeline';
-
-interface ReadyPhoto {
-  blob: Blob;
-  mimeType: 'image/webp' | 'image/jpeg';
-  filename: string;
-  previewUrl: string;
-  byteSize: number;
-  width: number;
-  height: number;
-}
+import { PhotoLightboxModal } from '../profile/PhotoLightboxModal';
+import {
+  IdentityFormSection,
+  LocationIntentionBioSection,
+} from '../profile/ProfileFormFields';
+import {
+  ProfileLayout,
+  getVisibleProfileGridPhotos,
+} from '../profile/ProfileLayout';
+import { VisualProfileEditor } from '../profile/VisualProfileEditor';
+import {
+  ProcessedPhotoResult,
+  blobToDataUrl,
+  dataUrlToBlob,
+} from '../profile/photoPipeline';
 
 const TOTAL_STEPS = 5;
+const LOCAL_DRAFT_PREFIX = 'alap_onboarding_draft_v1_';
 
-function getInitials(name: string): string {
-  const cleaned = name.trim();
-  if (!cleaned) return 'AL';
-  const parts = cleaned.split(/\s+/);
-  if (parts.length >= 2) {
-    return `${parts[0][0] ?? ''}${parts[1][0] ?? ''}`.toUpperCase();
+function readLocalDraft(uid: string): OnboardingDraftDTO | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(`${LOCAL_DRAFT_PREFIX}${uid}`);
+    return raw ? (JSON.parse(raw) as OnboardingDraftDTO) : null;
+  } catch {
+    return null;
   }
-  return cleaned.slice(0, 2).toUpperCase();
+}
+
+function writeLocalDraft(uid: string, draft: OnboardingDraftDTO): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(
+      `${LOCAL_DRAFT_PREFIX}${uid}`,
+      JSON.stringify(draft)
+    );
+  } catch {
+    // Ignore localStorage quota overflow gracefully
+  }
+}
+
+function clearLocalDraft(uid: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(`${LOCAL_DRAFT_PREFIX}${uid}`);
+  } catch {
+    // Ignore storage removal errors
+  }
+}
+
+async function toDraftPhoto(
+  processed: ProcessedPhotoResult,
+  filename: string,
+  orderIndex: number
+): Promise<OnboardingDraftPhotoDTO> {
+  const dataUrl = await blobToDataUrl(processed.blob);
+  return {
+    photoId: `draft_ph_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+    dataUrl,
+    mimeType: processed.mimeType,
+    filename,
+    byteSize: processed.byteSize,
+    width: processed.width,
+    height: processed.height,
+    orderIndex,
+  };
 }
 
 export function AgeConsentOnboardingScreen() {
-  const { t } = useI18n();
-  const { completeAgeAndConsents, signOut } = useAuth();
+  const { locale, t } = useI18n();
+  const {
+    identity,
+    getOnboardingDraft,
+    saveOnboardingDraft,
+    completeAgeAndConsents,
+    signOut,
+  } = useAuth();
+  const uid = identity?.uid ?? 'pending_user';
 
   const [step, setStep] = useState(1);
+  const [hydrated, setHydrated] = useState(false);
 
-  // Step 1 — Basics
+  // Step 1 — Identity & Basics
   const [displayName, setDisplayName] = useState('');
   const [dob, setDob] = useState('');
-  const [termsAccepted, setTermsAccepted] = useState(false);
-  const [privacyAccepted, setPrivacyAccepted] = useState(false);
-  const [standardsAccepted, setStandardsAccepted] = useState(false);
-
-  // Step 2 — Identity & Preference
   const [gender, setGender] = useState<GenderIdentity>('WOMAN');
   const [genderCustom, setGenderCustom] = useState('');
   const [interestedIn, setInterestedIn] =
     useState<InterestPreference>('EVERYONE');
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [standardsAccepted, setStandardsAccepted] = useState(false);
 
-  // Step 3 — Location & Intention
+  // Step 2 — Location, Intention & Bio
   const [location, setLocation] = useState('Dhaka');
   const [intention, setIntention] = useState<RelationshipIntention>('SERIOUS');
+  const [bio, setBio] = useState('');
 
-  // Step 4 — Profile Picture & Cover (skippable)
-  const avatarInputRef = useRef<HTMLInputElement | null>(null);
-  const coverInputRef = useRef<HTMLInputElement | null>(null);
-  const [avatarBusy, setAvatarBusy] = useState(false);
-  const [coverBusy, setCoverBusy] = useState(false);
-  const [avatarPhoto, setAvatarPhoto] = useState<ReadyPhoto | null>(null);
-  const [coverPhoto, setCoverPhoto] = useState<ReadyPhoto | null>(null);
-  const [photoError, setPhotoError] = useState<string | undefined>();
-
-  // Step 5 — Interests
+  // Step 3 — Interests
   const [interests, setInterests] = useState<string[]>([]);
+
+  // Step 4 — Visual Profile Setup
+  const [avatarPhoto, setAvatarPhoto] =
+    useState<OnboardingDraftPhotoDTO | null>(null);
+  const [coverPhoto, setCoverPhoto] =
+    useState<OnboardingDraftPhotoDTO | null>(null);
+  const [galleryPhotos, setGalleryPhotos] = useState<OnboardingDraftPhotoDTO[]>(
+    []
+  );
+
+  // Step 5 — Live Preview Lightbox
+  const [previewLightboxIndex, setPreviewLightboxIndex] = useState<
+    number | null
+  >(null);
 
   // Inline errors
   const [stepError, setStepError] = useState<string | undefined>();
@@ -95,23 +144,112 @@ export function AgeConsentOnboardingScreen() {
     string | undefined
   >();
   const [locationError, setLocationError] = useState<string | undefined>();
+  const [bioError, setBioError] = useState<string | undefined>();
   const [submitting, setSubmitting] = useState(false);
 
-  // Revoke object URLs on unmount
-  const avatarUrlRef = useRef<string | null>(null);
-  const coverUrlRef = useRef<string | null>(null);
+  // Hydrate saved draft on mount from localStorage + active repository adapter
   useEffect(() => {
-    avatarUrlRef.current = avatarPhoto?.previewUrl ?? null;
-  }, [avatarPhoto]);
-  useEffect(() => {
-    coverUrlRef.current = coverPhoto?.previewUrl ?? null;
-  }, [coverPhoto]);
-  useEffect(() => {
+    let active = true;
+    const localDraft = readLocalDraft(uid);
+    void getOnboardingDraft()
+      .then((repoDraft) => {
+        if (!active) return;
+        const chosen =
+          repoDraft && localDraft
+            ? repoDraft.updatedAtIso > localDraft.updatedAtIso
+              ? repoDraft
+              : localDraft
+            : repoDraft ?? localDraft;
+        if (chosen) {
+          setStep(Math.min(Math.max(1, chosen.step || 1), TOTAL_STEPS));
+          setDisplayName(chosen.displayName ?? '');
+          setDob(chosen.dob ?? '');
+          setTermsAccepted(Boolean(chosen.termsAccepted));
+          setPrivacyAccepted(Boolean(chosen.privacyAccepted));
+          setStandardsAccepted(Boolean(chosen.standardsAccepted));
+          setGender(chosen.gender ?? 'WOMAN');
+          setGenderCustom(chosen.genderCustom ?? '');
+          setInterestedIn(chosen.interestedIn ?? 'EVERYONE');
+          setLocation(chosen.location || 'Dhaka');
+          setIntention(chosen.intention ?? 'SERIOUS');
+          setBio(chosen.bio ?? '');
+          setInterests(chosen.interests ?? []);
+          setAvatarPhoto(chosen.avatarPhoto ?? null);
+          setCoverPhoto(chosen.coverPhoto ?? null);
+          setGalleryPhotos(
+            (chosen.galleryPhotos ?? []).slice(0, MAX_PHOTOS_PER_PROFILE)
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setHydrated(true);
+      });
+
     return () => {
-      if (avatarUrlRef.current) URL.revokeObjectURL(avatarUrlRef.current);
-      if (coverUrlRef.current) URL.revokeObjectURL(coverUrlRef.current);
+      active = false;
     };
-  }, []);
+  }, [uid, getOnboardingDraft]);
+
+  const buildDraftPayload = useCallback(
+    (overrideStep?: number): OnboardingDraftDTO => ({
+      uid,
+      step: overrideStep ?? step,
+      displayName,
+      dob,
+      termsAccepted,
+      privacyAccepted,
+      standardsAccepted,
+      gender,
+      genderCustom,
+      interestedIn,
+      location,
+      intention,
+      bio,
+      interests,
+      avatarPhoto,
+      coverPhoto,
+      galleryPhotos,
+      updatedAtIso: new Date().toISOString(),
+    }),
+    [
+      uid,
+      step,
+      displayName,
+      dob,
+      termsAccepted,
+      privacyAccepted,
+      standardsAccepted,
+      gender,
+      genderCustom,
+      interestedIn,
+      location,
+      intention,
+      bio,
+      interests,
+      avatarPhoto,
+      coverPhoto,
+      galleryPhotos,
+    ]
+  );
+
+  // Persist locally whenever draft fields change after hydration
+  useEffect(() => {
+    if (!hydrated) return;
+    writeLocalDraft(uid, buildDraftPayload());
+  }, [hydrated, uid, buildDraftPayload]);
+
+  const persistDraftNow = useCallback(
+    (override?: Partial<OnboardingDraftDTO>) => {
+      const payload: OnboardingDraftDTO = {
+        ...buildDraftPayload(override?.step),
+        ...override,
+        updatedAtIso: new Date().toISOString(),
+      };
+      writeLocalDraft(uid, payload);
+      void saveOnboardingDraft(payload).catch(() => undefined);
+    },
+    [uid, buildDraftPayload, saveOnboardingDraft]
+  );
 
   const computedAge = useMemo(() => {
     if (!dob.trim()) return null;
@@ -122,102 +260,74 @@ export function AgeConsentOnboardingScreen() {
     }
   }, [dob]);
 
-  const filteredDistricts = useMemo(() => {
-    const query = location.trim().toLowerCase();
-    if (!query) return BANGLADESH_DISTRICTS.slice(0, 8);
-    const matches = BANGLADESH_DISTRICTS.filter((d) =>
-      d.toLowerCase().includes(query)
-    );
-    return (matches.length > 0 ? matches : BANGLADESH_DISTRICTS).slice(0, 8);
-  }, [location]);
+  const previewProfile: PublicProfileDTO = useMemo(() => {
+    const resolvedLoc = location.trim() || 'Dhaka';
+    const nowIso = new Date().toISOString();
+    const mappedGallery = galleryPhotos.map((item, idx) => ({
+      photoId: item.photoId,
+      url: item.dataUrl,
+      orderIndex: idx,
+      moderationStatus: 'APPROVED' as const,
+      uploadedAtIso: nowIso,
+    }));
 
-  const handleImageSelected = async (
-    kind: 'avatar' | 'cover',
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
+    return {
+      profileId: 'preview',
+      displayName: displayName.trim() || t('profile.displayNameFallback'),
+      age: computedAge && computedAge >= 18 ? computedAge : 18,
+      gender,
+      genderCustom: gender === 'CUSTOM' ? genderCustom.trim() : undefined,
+      interestedIn,
+      intention,
+      city: resolveBangladeshCity(resolvedLoc),
+      location: resolvedLoc,
+      bio: bio.trim(),
+      interests,
+      prompts: [],
+      coverPhotoUrl: coverPhoto?.dataUrl,
+      avatarUrl: avatarPhoto?.dataUrl,
+      galleryPhotos: mappedGallery,
+      photos: mappedGallery,
+      photoUrls: mappedGallery.map((p) => p.url),
+      languages: [locale],
+      visibilitySettings: {
+        discoveryVisible: true,
+        photoVisibility: 'PUBLIC',
+        blurPhotosUntilMatched: false,
+        anonymousQueueEnabled: true,
+        showCityArea: true,
+        readReceiptsEnabled: true,
+        preferredLocale: locale,
+      },
+      isVerified18Plus: true,
+      lastActiveBucket: 'RECENT',
+    };
+  }, [
+    location,
+    galleryPhotos,
+    displayName,
+    t,
+    computedAge,
+    gender,
+    genderCustom,
+    interestedIn,
+    intention,
+    bio,
+    interests,
+    coverPhoto,
+    avatarPhoto,
+    locale,
+  ]);
 
-    setPhotoError(undefined);
-    setStepError(undefined);
-
-    const allowedTypes = [
-      'image/jpeg',
-      'image/jpg',
-      'image/png',
-      'image/webp',
-    ];
-    if (!allowedTypes.includes(file.type.toLowerCase())) {
-      setPhotoError(t('onboarding.photoInvalidFormatError'));
-      return;
-    }
-
-    if (kind === 'avatar') setAvatarBusy(true);
-    else setCoverBusy(true);
-
-    try {
-      const processed = await processProfilePhotoForUpload(file);
-      if (processed.byteSize >= MAX_COMPRESSED_PHOTO_BYTES) {
-        setPhotoError(t('onboarding.photoTooLargeError'));
-        return;
-      }
-
-      const ext = processed.mimeType === 'image/webp' ? 'webp' : 'jpg';
-      const ready: ReadyPhoto = {
-        blob: processed.blob,
-        mimeType: processed.mimeType,
-        filename: `${kind}.${ext}`,
-        previewUrl: URL.createObjectURL(processed.blob),
-        byteSize: processed.byteSize,
-        width: processed.width,
-        height: processed.height,
-      };
-
-      if (kind === 'avatar') {
-        if (avatarPhoto?.previewUrl) {
-          URL.revokeObjectURL(avatarPhoto.previewUrl);
-        }
-        setAvatarPhoto(ready);
-      } else {
-        if (coverPhoto?.previewUrl) {
-          URL.revokeObjectURL(coverPhoto.previewUrl);
-        }
-        setCoverPhoto(ready);
-      }
-    } catch (err) {
-      setPhotoError(
-        isDomainError(err) ? err.message : t('onboarding.photoTooLargeError')
-      );
-    } finally {
-      if (kind === 'avatar') setAvatarBusy(false);
-      else setCoverBusy(false);
-    }
-  };
-
-  const handleRemoveImage = (kind: 'avatar' | 'cover') => {
-    setPhotoError(undefined);
-    if (kind === 'avatar') {
-      if (avatarPhoto?.previewUrl) {
-        URL.revokeObjectURL(avatarPhoto.previewUrl);
-      }
-      setAvatarPhoto(null);
-    } else {
-      if (coverPhoto?.previewUrl) {
-        URL.revokeObjectURL(coverPhoto.previewUrl);
-      }
-      setCoverPhoto(null);
-    }
-  };
-
-  const validateCurrentStep = (): boolean => {
+  const validateStep = (targetStep: number): boolean => {
     setStepError(undefined);
     setNameError(undefined);
     setDobError(undefined);
     setGenderCustomError(undefined);
     setLocationError(undefined);
+    setBioError(undefined);
 
-    if (step === 1) {
+    if (targetStep === 1) {
       try {
         validatePseudonym(displayName);
       } catch {
@@ -239,14 +349,6 @@ export function AgeConsentOnboardingScreen() {
         return false;
       }
 
-      if (!termsAccepted || !privacyAccepted || !standardsAccepted) {
-        setStepError(t('onboarding.consentRequiredError'));
-        return false;
-      }
-      return true;
-    }
-
-    if (step === 2) {
       if (gender === 'CUSTOM') {
         const trimmed = genderCustom.trim();
         if (trimmed.length < 1 || trimmed.length > 32) {
@@ -254,13 +356,25 @@ export function AgeConsentOnboardingScreen() {
           return false;
         }
       }
+
+      if (!termsAccepted || !privacyAccepted || !standardsAccepted) {
+        setStepError(t('onboarding.consentRequiredError'));
+        return false;
+      }
       return true;
     }
 
-    if (step === 3) {
+    if (targetStep === 2) {
       const trimmedLoc = location.trim();
       if (trimmedLoc.length < 2 || trimmedLoc.length > 64) {
         setLocationError(t('onboarding.locationRequiredError'));
+        return false;
+      }
+
+      try {
+        validateBio(bio);
+      } catch {
+        setBioError(t('profile.validationBio'));
         return false;
       }
       return true;
@@ -270,18 +384,32 @@ export function AgeConsentOnboardingScreen() {
   };
 
   const handleNext = () => {
-    if (!validateCurrentStep()) return;
-    setStep((prev) => Math.min(TOTAL_STEPS, prev + 1));
+    if (!validateStep(step)) return;
+    const nextStep = Math.min(TOTAL_STEPS, step + 1);
+    setStep(nextStep);
+    persistDraftNow({ step: nextStep });
   };
 
   const handleBack = () => {
     setStepError(undefined);
-    setStep((prev) => Math.max(1, prev - 1));
+    const prevStep = Math.max(1, step - 1);
+    setStep(prevStep);
+    persistDraftNow({ step: prevStep });
   };
+
+  const submittingRef = useRef(false);
 
   const handleFinish = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!validateCurrentStep()) return;
+    if (submittingRef.current) return;
+    if (!validateStep(1)) {
+      setStep(1);
+      return;
+    }
+    if (!validateStep(2)) {
+      setStep(2);
+      return;
+    }
 
     const consents: ConsentType[] = [
       'TERMS',
@@ -291,6 +419,7 @@ export function AgeConsentOnboardingScreen() {
     const resolvedLocation = location.trim() || 'Dhaka';
     const resolvedCity = resolveBangladeshCity(resolvedLocation);
 
+    submittingRef.current = true;
     setSubmitting(true);
     setStepError(undefined);
     try {
@@ -304,14 +433,25 @@ export function AgeConsentOnboardingScreen() {
         location: resolvedLocation,
         city: resolvedCity,
         intention,
+        bio: bio.trim(),
         interests,
-        profilePhotoBlob: avatarPhoto?.blob,
+        profilePhotoBlob: avatarPhoto
+          ? dataUrlToBlob(avatarPhoto.dataUrl)
+          : undefined,
         profilePhotoMimeType: avatarPhoto?.mimeType,
         profilePhotoFilename: avatarPhoto?.filename,
-        coverPhotoBlob: coverPhoto?.blob,
+        coverPhotoBlob: coverPhoto
+          ? dataUrlToBlob(coverPhoto.dataUrl)
+          : undefined,
         coverPhotoMimeType: coverPhoto?.mimeType,
         coverPhotoFilename: coverPhoto?.filename,
+        galleryPhotoBlobs: galleryPhotos.map((item) => ({
+          blob: dataUrlToBlob(item.dataUrl),
+          mimeType: item.mimeType,
+          filename: item.filename,
+        })),
       });
+      clearLocalDraft(uid);
     } catch (err) {
       if (isDomainError(err)) {
         if (err.code === DomainErrorCode.AGE_VERIFICATION_REQUIRED) {
@@ -320,9 +460,12 @@ export function AgeConsentOnboardingScreen() {
         } else if (err.code === DomainErrorCode.CONSENT_REQUIRED) {
           setStep(1);
           setStepError(t('onboarding.consentRequiredError'));
+        } else if (err.field === 'bio') {
+          setStep(2);
+          setBioError(t('profile.validationBio'));
         } else if (err.field === 'photo') {
           setStep(4);
-          setPhotoError(err.message);
+          setStepError(err.message);
         } else {
           setStepError(err.message);
         }
@@ -330,6 +473,7 @@ export function AgeConsentOnboardingScreen() {
         setStepError(t('auth.genericError'));
       }
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -350,6 +494,7 @@ export function AgeConsentOnboardingScreen() {
   ];
 
   const progressPct = Math.round((step / TOTAL_STEPS) * 100);
+  const previewGridPhotos = getVisibleProfileGridPhotos(previewProfile, false);
 
   return (
     <div className="flex flex-col gap-4 pb-10">
@@ -386,518 +531,338 @@ export function AgeConsentOnboardingScreen() {
         </p>
       </div>
 
-      <Card padding="md">
-        <form
-          onSubmit={(e) => void handleFinish(e)}
-          className="flex flex-col gap-5"
-          noValidate
-        >
-          {/* STEP 1: Basics (Display Name, Birthdate 18+, Consents) */}
-          {step === 1 ? (
-            <div className="flex flex-col gap-4">
-              <Input
-                label={t('profile.displayNameLabel')}
-                helperText={t('profile.displayNameHelper')}
-                placeholder={t('onboarding.displayNamePlaceholder')}
-                value={displayName}
-                onChange={(e) => {
-                  setDisplayName(e.target.value);
-                  if (nameError) setNameError(undefined);
-                }}
-                errorText={nameError}
-                disabled={submitting}
-                maxLength={24}
-              />
-
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <label
-                    htmlFor="onboarding-dob-input"
-                    className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]"
-                  >
-                    {t('onboarding.dobLabel')}
-                  </label>
-                  {computedAge !== null && computedAge >= 0 && computedAge <= 110 ? (
-                    <span
-                      className={[
-                        'text-xs font-medium tabular-nums px-2 py-0.5 rounded-full border',
-                        computedAge >= 18
-                          ? 'bg-[#E6F4EC] text-[#246B45] border-[#C5E4D3] dark:bg-[#1B3326] dark:text-[#6DD39C] dark:border-[#2A4F3B]'
-                          : 'bg-[#FDF0F2] text-[#9B1C2E] border-[#EBC2C8] dark:bg-[#31151B] dark:text-[#F06475] dark:border-[#6B2B35]',
-                      ].join(' ')}
+      <form
+        onSubmit={(e) => void handleFinish(e)}
+        className="flex flex-col gap-4"
+        noValidate
+      >
+        {/* STEP 1: Identity & Basics */}
+        {step === 1 ? (
+          <Card padding="md" className="flex flex-col gap-4">
+            <IdentityFormSection
+              displayName={displayName}
+              onChangeDisplayName={(val) => {
+                setDisplayName(val);
+                if (nameError) setNameError(undefined);
+              }}
+              displayNameError={nameError}
+              displayNamePlaceholder={t('onboarding.displayNamePlaceholder')}
+              birthdateSlot={
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="onboarding-dob-input"
+                      className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]"
                     >
-                      {t('onboarding.ageBadge').replace(
-                        '{age}',
-                        String(computedAge)
-                      )}
-                    </span>
-                  ) : null}
-                </div>
-                <input
-                  id="onboarding-dob-input"
-                  type="date"
-                  value={dob}
-                  onChange={(e) => {
-                    setDob(e.target.value);
-                    if (dobError) setDobError(undefined);
-                  }}
-                  disabled={submitting}
-                  className={[
-                    'w-full min-h-[44px] px-3.5 py-2.5 text-sm rounded-[8px]',
-                    'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA]',
-                    'border transition-colors focus:outline-none',
-                    dobError
-                      ? 'border-[#9B1C2E] dark:border-[#F06475]'
-                      : 'border-[#E4E4E7] dark:border-[#262626] focus:border-[#DC2636] dark:focus:border-[#E53945]',
-                  ].join(' ')}
-                />
-                {dobError ? (
-                  <p className="text-xs text-[#9B1C2E] dark:text-[#F06475]">
-                    {dobError}
-                  </p>
-                ) : (
-                  <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
-                    {t('onboarding.dobHelper')}
-                  </p>
-                )}
-              </div>
-
-              <div className="border-t border-[#E4E4E7] dark:border-[#262626] pt-3 flex flex-col gap-1.5">
-                <p className="text-xs font-semibold text-[#71717A] dark:text-[#A1A1AA]">
-                  {t('onboarding.consentsHeading')}
-                </p>
-
-                {[
-                  {
-                    id: 'consent-terms',
-                    checked: termsAccepted,
-                    onChange: setTermsAccepted,
-                    label: t('onboarding.consentTerms'),
-                  },
-                  {
-                    id: 'consent-privacy',
-                    checked: privacyAccepted,
-                    onChange: setPrivacyAccepted,
-                    label: t('onboarding.consentPrivacy'),
-                  },
-                  {
-                    id: 'consent-standards',
-                    checked: standardsAccepted,
-                    onChange: setStandardsAccepted,
-                    label: t('onboarding.consentStandards'),
-                  },
-                ].map((item) => (
-                  <label
-                    key={item.id}
-                    htmlFor={item.id}
-                    className="flex items-start gap-3 min-h-[40px] py-1 cursor-pointer select-none"
-                  >
-                    <input
-                      id={item.id}
-                      type="checkbox"
-                      checked={item.checked}
-                      onChange={(e) => item.onChange(e.target.checked)}
-                      disabled={submitting}
-                      className="mt-0.5 w-4 h-4 accent-[#DC2636] dark:accent-[#E53945] rounded-[4px] shrink-0 cursor-pointer"
-                    />
-                    <span className="text-xs leading-snug text-[#09090B] dark:text-[#FAFAFA]">
-                      {item.label}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          {/* STEP 2: Identity & Preference */}
-          {step === 2 ? (
-            <div className="flex flex-col gap-5">
-              <div className="flex flex-col gap-2">
-                <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
-                  {t('profile.genderLabel')}
-                </span>
-                <div className="grid grid-cols-2 gap-2">
-                  {(
-                    ['WOMAN', 'MAN', 'NON_BINARY', 'CUSTOM'] as const
-                  ).map((opt) => {
-                    const active = gender === opt;
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => {
-                          setGender(opt);
-                          if (opt !== 'CUSTOM') setGenderCustomError(undefined);
-                        }}
-                        aria-pressed={active}
-                        disabled={submitting}
+                      {t('onboarding.dobLabel')}
+                    </label>
+                    {computedAge !== null &&
+                    computedAge >= 0 &&
+                    computedAge <= 110 ? (
+                      <span
                         className={[
-                          'min-h-[44px] px-3 py-2 rounded-[8px] text-xs font-medium border transition-colors cursor-pointer text-center',
-                          active
-                            ? 'bg-[#DC2636] text-[#FFFFFF] border-[#DC2636] dark:bg-[#E53945] dark:text-[#FFFFFF] dark:border-[#E53945]'
-                            : 'bg-[#FFFFFF] dark:bg-[#111111] text-[#71717A] dark:text-[#A1A1AA] border-[#E4E4E7] dark:border-[#262626] hover:text-[#09090B] dark:hover:text-[#FAFAFA]',
+                          'text-xs font-medium tabular-nums px-2 py-0.5 rounded-full border',
+                          computedAge >= 18
+                            ? 'bg-[#E6F4EC] text-[#246B45] border-[#C5E4D3] dark:bg-[#1B3326] dark:text-[#6DD39C] dark:border-[#2A4F3B]'
+                            : 'bg-[#FDF0F2] text-[#9B1C2E] border-[#EBC2C8] dark:bg-[#31151B] dark:text-[#F06475] dark:border-[#6B2B35]',
                         ].join(' ')}
                       >
-                        {t(`profile.genderOptions.${opt}`)}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {gender === 'CUSTOM' ? (
-                  <div className="pt-1">
-                    <Input
-                      label={t('onboarding.genderCustomLabel')}
-                      placeholder={t('onboarding.genderCustomPlaceholder')}
-                      value={genderCustom}
-                      maxLength={32}
-                      onChange={(e) => {
-                        setGenderCustom(e.target.value);
-                        if (genderCustomError) setGenderCustomError(undefined);
-                      }}
-                      errorText={genderCustomError}
-                      disabled={submitting}
-                    />
+                        {t('onboarding.ageBadge').replace(
+                          '{age}',
+                          String(computedAge)
+                        )}
+                      </span>
+                    ) : null}
                   </div>
-                ) : null}
-              </div>
-
-              <div className="border-t border-[#E4E4E7] dark:border-[#262626] pt-4 flex flex-col gap-2">
-                <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
-                  {t('profile.lookingForLabel')}
-                </span>
-                <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[8px] bg-[#F4F4F5] dark:bg-[#000000] border border-[#E4E4E7] dark:border-[#262626]">
-                  {(['WOMEN', 'MEN', 'EVERYONE'] as const).map((opt) => {
-                    const active = interestedIn === opt;
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => setInterestedIn(opt)}
-                        aria-pressed={active}
-                        disabled={submitting}
-                        className={[
-                          'min-h-[44px] px-2 rounded-[6px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
-                          active
-                            ? 'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#262626]'
-                            : 'text-[#71717A] dark:text-[#A1A1AA]',
-                        ].join(' ')}
-                      >
-                        {t(`profile.lookingForOptions.${opt}`)}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {/* STEP 3: Location & Intention */}
-          {step === 3 ? (
-            <div className="flex flex-col gap-5">
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="onboarding-location-input"
-                  className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]"
-                >
-                  {t('onboarding.locationLabel')}
-                </label>
-                <div className="relative">
-                  <MapPin
-                    className="w-4 h-4 text-[#71717A] dark:text-[#A1A1AA] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                    aria-hidden="true"
-                  />
                   <input
-                    id="onboarding-location-input"
-                    type="text"
-                    value={location}
-                    maxLength={64}
+                    id="onboarding-dob-input"
+                    type="date"
+                    value={dob}
                     onChange={(e) => {
-                      setLocation(e.target.value);
-                      if (locationError) setLocationError(undefined);
+                      setDob(e.target.value);
+                      if (dobError) setDobError(undefined);
                     }}
-                    placeholder={t('onboarding.locationPlaceholder')}
                     disabled={submitting}
                     className={[
-                      'w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-sm rounded-[8px]',
-                      'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA] placeholder:text-[#71717A] dark:placeholder:text-[#A1A1AA]',
+                      'w-full min-h-[44px] px-3.5 py-2.5 text-sm rounded-[8px]',
+                      'bg-[#FFFFFF] dark:bg-[#111111] text-[#09090B] dark:text-[#FAFAFA]',
                       'border transition-colors focus:outline-none',
-                      locationError
+                      dobError
                         ? 'border-[#9B1C2E] dark:border-[#F06475]'
                         : 'border-[#E4E4E7] dark:border-[#262626] focus:border-[#DC2636] dark:focus:border-[#E53945]',
                     ].join(' ')}
                   />
-                </div>
-                {locationError ? (
-                  <p className="text-xs text-[#9B1C2E] dark:text-[#F06475]">
-                    {locationError}
-                  </p>
-                ) : (
-                  <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
-                    {t('profile.cityPrivacyHint')}
-                  </p>
-                )}
-
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {filteredDistricts.map((district) => {
-                    const isSelected =
-                      location.trim().toLowerCase() === district.toLowerCase();
-                    return (
-                      <button
-                        key={district}
-                        type="button"
-                        onClick={() => {
-                          setLocation(district);
-                          setLocationError(undefined);
-                        }}
-                        disabled={submitting}
-                        className={[
-                          'min-h-[36px] px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer',
-                          isSelected
-                            ? 'bg-[#FCE4E6] text-[#DC2636] border-[#F2C6CA] dark:bg-[#2A1215] dark:text-[#FAFAFA] dark:border-[#593038]'
-                            : 'bg-[#FFFFFF] dark:bg-[#111111] text-[#71717A] dark:text-[#A1A1AA] border-[#E4E4E7] dark:border-[#262626] hover:text-[#09090B] dark:hover:text-[#FAFAFA]',
-                        ].join(' ')}
-                      >
-                        {district}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="border-t border-[#E4E4E7] dark:border-[#262626] pt-4 flex flex-col gap-2">
-                <span className="text-xs font-medium text-[#09090B] dark:text-[#FAFAFA]">
-                  {t('profile.intentionLabel')}
-                </span>
-                <div className="grid grid-cols-2 gap-2">
-                  {RELATIONSHIP_INTENTIONS.map((opt) => {
-                    const active = intention === opt;
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => setIntention(opt)}
-                        aria-pressed={active}
-                        disabled={submitting}
-                        className={[
-                          'min-h-[44px] px-3 py-2 rounded-[8px] text-xs font-medium border transition-colors cursor-pointer text-center',
-                          active
-                            ? 'bg-[#DC2636] text-[#FFFFFF] border-[#DC2636] dark:bg-[#E53945] dark:text-[#FFFFFF] dark:border-[#E53945]'
-                            : 'bg-[#FFFFFF] dark:bg-[#111111] text-[#71717A] dark:text-[#A1A1AA] border-[#E4E4E7] dark:border-[#262626] hover:text-[#09090B] dark:hover:text-[#FAFAFA]',
-                        ].join(' ')}
-                      >
-                        {t(`profile.intentionOptions.${opt}`)}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {/* STEP 4: Profile Picture & Cover (EXIF-stripped, skippable) */}
-          {step === 4 ? (
-            <div className="flex flex-col gap-5">
-              <input
-                ref={avatarInputRef}
-                type="file"
-                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                className="hidden"
-                onChange={(e) => void handleImageSelected('avatar', e)}
-              />
-              <input
-                ref={coverInputRef}
-                type="file"
-                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                className="hidden"
-                onChange={(e) => void handleImageSelected('cover', e)}
-              />
-
-              {/* Live Instagram-style Cover + Avatar Preview */}
-              <div className="rounded-[12px] border border-[#E4E4E7] dark:border-[#262626] overflow-hidden bg-[#FFFFFF] dark:bg-[#111111]">
-                <div className="relative h-[120px] w-full bg-[#FCE4E6] dark:bg-[#3D1F25] border-b border-[#E4E4E7] dark:border-[#262626]">
-                  {coverPhoto ? (
-                    <img
-                      src={coverPhoto.previewUrl}
-                      alt={t('onboarding.coverHeading')}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : null}
-                  <button
-                    type="button"
-                    disabled={coverBusy || submitting}
-                    onClick={() => coverInputRef.current?.click()}
-                    className="absolute bottom-2 right-2 min-h-[36px] px-3 rounded-full bg-[#FFFFFF]/95 dark:bg-[#111111]/95 border border-[#E4E4E7] dark:border-[#262626] text-xs font-medium text-[#09090B] dark:text-[#FAFAFA] inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <ImageIcon className="w-3.5 h-3.5 stroke-[1.75]" aria-hidden="true" />
-                    <span>
-                      {coverBusy
-                        ? t('onboarding.photoCompressing')
-                        : coverPhoto
-                          ? t('profile.changeCoverPhoto')
-                          : t('onboarding.addCoverButton')}
-                    </span>
-                  </button>
-                </div>
-
-                <div className="-mt-11 px-4 pb-4 flex flex-col items-center gap-2.5 relative z-10">
-                  <div className="w-22 h-22 w-[88px] h-[88px] rounded-full border-4 border-[#FFFFFF] dark:border-[#111111] bg-[#FCE4E6] dark:bg-[#3D1F25] overflow-hidden flex items-center justify-center">
-                    {avatarPhoto ? (
-                      <img
-                        src={avatarPhoto.previewUrl}
-                        alt={displayName || t('onboarding.photoHeading')}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span className="text-xl font-semibold text-[#09090B] dark:text-[#FAFAFA]">
-                        {getInitials(displayName)}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-center gap-2">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={avatarBusy || submitting}
-                      onClick={() => avatarInputRef.current?.click()}
-                    >
-                      {avatarPhoto ? (
-                        <Camera className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
-                      ) : (
-                        <Upload className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
-                      )}
-                      <span>
-                        {avatarBusy
-                          ? t('onboarding.photoCompressing')
-                          : avatarPhoto
-                            ? t('onboarding.photoChangeButton')
-                            : t('onboarding.photoSelectButton')}
-                      </span>
-                    </Button>
-                    {avatarPhoto ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={avatarBusy || submitting}
-                        onClick={() => handleRemoveImage('avatar')}
-                      >
-                        <Trash2 className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
-                        <span>{t('onboarding.photoRemoveButton')}</span>
-                      </Button>
-                    ) : null}
-                    {coverPhoto ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={coverBusy || submitting}
-                        onClick={() => handleRemoveImage('cover')}
-                      >
-                        <Trash2 className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
-                        <span>{t('onboarding.removeCoverButton')}</span>
-                      </Button>
-                    ) : null}
-                  </div>
-
-                  {avatarPhoto ? (
-                    <p className="text-xs font-medium text-[#246B45] dark:text-[#6DD39C] tabular-nums text-center">
-                      {t('onboarding.photoCompressedSize').replace(
-                        '{kb}',
-                        (avatarPhoto.byteSize / 1024).toFixed(1)
-                      )}
+                  {dobError ? (
+                    <p className="text-xs text-[#9B1C2E] dark:text-[#F06475]">
+                      {dobError}
                     </p>
                   ) : (
-                    <p className="text-xs text-[#71717A] dark:text-[#A1A1AA] text-center">
-                      {t('onboarding.photoOptionalHint')}
+                    <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
+                      {t('onboarding.dobHelper')}
                     </p>
                   )}
                 </div>
-              </div>
+              }
+              gender={gender}
+              onChangeGender={(val) => {
+                setGender(val);
+                if (val !== 'CUSTOM') setGenderCustomError(undefined);
+              }}
+              genderCustom={genderCustom}
+              onChangeGenderCustom={(val) => {
+                setGenderCustom(val);
+                if (genderCustomError) setGenderCustomError(undefined);
+              }}
+              genderCustomError={genderCustomError}
+              interestedIn={interestedIn}
+              onChangeInterestedIn={setInterestedIn}
+              disabled={submitting}
+            />
 
-              {photoError ? (
-                <div
-                  role="alert"
-                  className="rounded-[8px] border border-[#EBC2C8] dark:border-[#6B2B35] bg-[#FDF0F2] dark:bg-[#31151B] px-3 py-2 text-xs text-[#9B1C2E] dark:text-[#F06475]"
+            <div className="border-t border-[#E4E4E7] dark:border-[#262626] pt-3 flex flex-col gap-1.5">
+              <p className="text-xs font-semibold text-[#71717A] dark:text-[#A1A1AA]">
+                {t('onboarding.consentsHeading')}
+              </p>
+
+              {[
+                {
+                  id: 'consent-terms',
+                  checked: termsAccepted,
+                  onChange: setTermsAccepted,
+                  label: t('onboarding.consentTerms'),
+                },
+                {
+                  id: 'consent-privacy',
+                  checked: privacyAccepted,
+                  onChange: setPrivacyAccepted,
+                  label: t('onboarding.consentPrivacy'),
+                },
+                {
+                  id: 'consent-standards',
+                  checked: standardsAccepted,
+                  onChange: setStandardsAccepted,
+                  label: t('onboarding.consentStandards'),
+                },
+              ].map((item) => (
+                <label
+                  key={item.id}
+                  htmlFor={item.id}
+                  className="flex items-start gap-3 min-h-[40px] py-1 cursor-pointer select-none"
                 >
-                  {photoError}
-                </div>
-              ) : null}
+                  <input
+                    id={item.id}
+                    type="checkbox"
+                    checked={item.checked}
+                    onChange={(e) => item.onChange(e.target.checked)}
+                    disabled={submitting}
+                    className="mt-0.5 w-4 h-4 accent-[#DC2636] dark:accent-[#E53945] rounded-[4px] shrink-0 cursor-pointer"
+                  />
+                  <span className="text-xs leading-snug text-[#09090B] dark:text-[#FAFAFA]">
+                    {item.label}
+                  </span>
+                </label>
+              ))}
             </div>
-          ) : null}
+          </Card>
+        ) : null}
 
-          {/* STEP 5: Interests (Preset + Custom) */}
-          {step === 5 ? (
-            <div className="flex flex-col gap-4">
-              <InterestPicker
-                value={interests}
-                onChange={setInterests}
-                disabled={submitting}
+        {/* STEP 2: Location, Intention & Bio */}
+        {step === 2 ? (
+          <Card padding="md">
+            <LocationIntentionBioSection
+              location={location}
+              onChangeLocation={(val) => {
+                setLocation(val);
+                if (locationError) setLocationError(undefined);
+              }}
+              locationError={locationError}
+              locationInputId="onboarding-location-input"
+              intention={intention}
+              onChangeIntention={(val) => {
+                if (val) setIntention(val);
+              }}
+              allowClearIntention={false}
+              bio={bio}
+              onChangeBio={(val) => {
+                setBio(val);
+                if (bioError) setBioError(undefined);
+              }}
+              bioError={bioError}
+              bioInputId="onboarding-bio-input"
+              disabled={submitting}
+            />
+          </Card>
+        ) : null}
+
+        {/* STEP 3: Interests (Preset + Custom) */}
+        {step === 3 ? (
+          <Card padding="md">
+            <InterestPicker
+              value={interests}
+              onChange={(next) => {
+                setInterests(next);
+                persistDraftNow({ interests: next });
+              }}
+              disabled={submitting}
+            />
+          </Card>
+        ) : null}
+
+        {/* STEP 4: Visual Profile Setup (Avatar, Cover, up to 4 Gallery Photos) */}
+        {step === 4 ? (
+          <Card padding="md">
+            <VisualProfileEditor
+              displayName={displayName}
+              avatarUrl={avatarPhoto?.dataUrl}
+              coverUrl={coverPhoto?.dataUrl}
+              galleryPhotos={galleryPhotos.map((p) => ({
+                photoId: p.photoId,
+                url: p.dataUrl,
+              }))}
+              disabled={submitting}
+              onSaveAvatar={async (processed, filename) => {
+                const draftPhoto = await toDraftPhoto(processed, filename, 0);
+                setAvatarPhoto(draftPhoto);
+                persistDraftNow({ avatarPhoto: draftPhoto });
+              }}
+              onRemoveAvatar={() => {
+                setAvatarPhoto(null);
+                persistDraftNow({ avatarPhoto: null });
+              }}
+              onSaveCover={async (processed, filename) => {
+                const draftPhoto = await toDraftPhoto(processed, filename, 0);
+                setCoverPhoto(draftPhoto);
+                persistDraftNow({ coverPhoto: draftPhoto });
+              }}
+              onRemoveCover={() => {
+                setCoverPhoto(null);
+                persistDraftNow({ coverPhoto: null });
+              }}
+              onAddGalleryPhoto={async (processed, orderIndex, filename) => {
+                if (galleryPhotos.length >= MAX_PHOTOS_PER_PROFILE) return;
+                const draftPhoto = await toDraftPhoto(
+                  processed,
+                  filename,
+                  orderIndex
+                );
+                const next = [...galleryPhotos, draftPhoto].map((p, idx) => ({
+                  ...p,
+                  orderIndex: idx,
+                }));
+                setGalleryPhotos(next);
+                persistDraftNow({ galleryPhotos: next });
+              }}
+              onReplaceGalleryPhoto={async (photoId, processed, filename) => {
+                const target = galleryPhotos.find((p) => p.photoId === photoId);
+                const draftPhoto = await toDraftPhoto(
+                  processed,
+                  filename,
+                  target?.orderIndex ?? 0
+                );
+                const next = galleryPhotos.map((p) =>
+                  p.photoId === photoId ? draftPhoto : p
+                );
+                setGalleryPhotos(next);
+                persistDraftNow({ galleryPhotos: next });
+              }}
+              onDeleteGalleryPhoto={(photoId) => {
+                const next = galleryPhotos
+                  .filter((p) => p.photoId !== photoId)
+                  .map((p, idx) => ({ ...p, orderIndex: idx }));
+                setGalleryPhotos(next);
+                persistDraftNow({ galleryPhotos: next });
+              }}
+            />
+          </Card>
+        ) : null}
+
+        {/* STEP 5: Live Profile Preview & Finish */}
+        {step === 5 ? (
+          <div className="flex flex-col gap-3">
+            <Card padding="md" className="overflow-hidden">
+              <ProfileLayout
+                profile={previewProfile}
+                isOwnProfile={false}
+                hideMenu
+                bleedClassName="-mx-4 -mt-4"
+                bottomClassName="pb-2"
+                onSelectGridPhoto={(idx) => setPreviewLightboxIndex(idx)}
               />
+            </Card>
 
-              <div className="rounded-[8px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#000000] p-3 flex items-start gap-2.5">
-                <ShieldCheck
-                  className="w-4 h-4 text-[#DC2636] dark:text-[#E53945] shrink-0 mt-0.5 stroke-[1.75]"
-                  aria-hidden="true"
-                />
-                <p className="text-xs leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
-                  {t('onboarding.privacyFooterNote')}
-                </p>
-              </div>
+            <div className="rounded-[8px] border border-[#E4E4E7] dark:border-[#262626] bg-[#FFFFFF] dark:bg-[#000000] p-3 flex items-start gap-2.5">
+              <ShieldCheck
+                className="w-4 h-4 text-[#DC2636] dark:text-[#E53945] shrink-0 mt-0.5 stroke-[1.75]"
+                aria-hidden="true"
+              />
+              <p className="text-xs leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
+                {t('onboarding.privacyFooterNote')}
+              </p>
             </div>
-          ) : null}
-
-          {stepError ? (
-            <div
-              role="alert"
-              className="rounded-[8px] border border-[#EBC2C8] dark:border-[#6B2B35] bg-[#FDF0F2] dark:bg-[#31151B] px-3 py-2.5 text-xs text-[#9B1C2E] dark:text-[#F06475]"
-            >
-              {stepError}
-            </div>
-          ) : null}
-
-          {/* Navigation Buttons */}
-          <div className="flex items-center gap-2.5 pt-1">
-            {step > 1 ? (
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={submitting}
-                onClick={handleBack}
-                className="shrink-0"
-              >
-                <ArrowLeft className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
-                <span>{t('onboarding.backButton')}</span>
-              </Button>
-            ) : null}
-
-            {step < TOTAL_STEPS ? (
-              <Button
-                type="button"
-                variant="primary"
-                fullWidth
-                disabled={submitting || avatarBusy || coverBusy}
-                onClick={handleNext}
-              >
-                <span>
-                  {step === 4 && !avatarPhoto && !coverPhoto
-                    ? t('onboarding.skipPhotoButton')
-                    : t('onboarding.nextButton')}
-                </span>
-              </Button>
-            ) : (
-              <Button
-                type="submit"
-                variant="primary"
-                fullWidth
-                loading={submitting}
-              >
-                <Check className="w-4 h-4 stroke-[2]" aria-hidden="true" />
-                <span>{t('onboarding.submitButton')}</span>
-              </Button>
-            )}
           </div>
-        </form>
-      </Card>
+        ) : null}
+
+        {stepError ? (
+          <div
+            role="alert"
+            className="rounded-[8px] border border-[#EBC2C8] dark:border-[#6B2B35] bg-[#FDF0F2] dark:bg-[#31151B] px-3 py-2.5 text-xs text-[#9B1C2E] dark:text-[#F06475]"
+          >
+            {stepError}
+          </div>
+        ) : null}
+
+        {/* Step Navigation Buttons */}
+        <div className="flex items-center gap-2.5 pt-1">
+          {step > 1 ? (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={submitting}
+              onClick={handleBack}
+              className="shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
+              <span>
+                {step === TOTAL_STEPS
+                  ? t('onboarding.backToEditButton')
+                  : t('onboarding.backButton')}
+              </span>
+            </Button>
+          ) : null}
+
+          {step < TOTAL_STEPS ? (
+            <Button
+              type="button"
+              variant="primary"
+              fullWidth
+              disabled={submitting}
+              onClick={handleNext}
+            >
+              <span>{t('onboarding.nextButton')}</span>
+            </Button>
+          ) : (
+            <Button
+              type="submit"
+              variant="primary"
+              fullWidth
+              loading={submitting}
+            >
+              <Check className="w-4 h-4 stroke-[2]" aria-hidden="true" />
+              <span>{t('onboarding.finishButton')}</span>
+            </Button>
+          )}
+        </div>
+      </form>
+
+      <PhotoLightboxModal
+        open={previewLightboxIndex !== null}
+        photos={previewGridPhotos}
+        currentIndex={previewLightboxIndex ?? 0}
+        displayName={previewProfile.displayName}
+        isOwnProfile={false}
+        onChangeIndex={(next) => setPreviewLightboxIndex(next)}
+        onClose={() => setPreviewLightboxIndex(null)}
+      />
 
       <Button
         variant="ghost"
